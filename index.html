@@ -84,8 +84,8 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .hero-bar-fill { height: 100%; border-radius: 999px; background: #FFFFFF; width: 0%; transition: width 200ms ease-out; }
 .hero-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: rgba(255,255,255,0.76); }
 
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border-radius: 16px; padding: 4px; gap: 4px; }
-.tab-btn { min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--quiet); display: flex; align-items: center; justify-content: center; gap: 5px; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border-radius: 16px; padding: 4px; gap: 4px; }
+.tab-btn { min-height: 44px; border-radius: 12px; font-size: 13.5px; font-weight: 600; color: var(--quiet); display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
 .tab-btn.active { background: var(--key); color: var(--on-key); }
 
 .card { background: var(--card); border-radius: var(--radius-card); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -174,6 +174,54 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .mini-btn.danger { background: var(--red); color: #FFFFFF; }
 .toast { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(16px); background: var(--key); color: var(--on-key); padding: 10px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 160ms, transform 160ms; z-index: 200; white-space: nowrap; box-shadow: var(--shadow); }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---- 파트장 대시보드 ---- */
+.dash-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.dash-count { font-size: 12px; font-weight: 600; color: var(--quiet); }
+.dash-base-tag { font-size: 12px; font-weight: 700; color: var(--green); background: var(--green-soft); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.dash-setup { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 560px) { .dash-setup { grid-template-columns: 1fr 1fr; } }
+.dash-field { display: flex; flex-direction: column; min-width: 0; }
+.stepper { display: flex; gap: 6px; align-items: stretch; }
+.stepper .field-input { text-align: center; flex: 1; min-width: 0; }
+.stepper-btn { width: 46px; min-height: 46px; border-radius: 12px; background: var(--fill); font-size: 20px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.dash-stats { display: grid; grid-template-columns: 1fr; gap: 8px; }
+@media (min-width: 560px) { .dash-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.dash-stat { background: var(--fill); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dash-stat-label { font-size: 12px; color: var(--quiet); font-weight: 600; }
+.dash-stat-val { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.dash-stat-val span { font-size: 12.5px; font-weight: 500; color: var(--quiet); margin-left: 3px; }
+.dash-stat-sub { font-size: 12px; color: var(--quiet); }
+.dash-groups { display: flex; flex-direction: column; gap: 6px; }
+.dg-row { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; background: var(--fill); border-radius: 14px; padding: 10px 12px; }
+.dg-row:active { transform: scale(0.99); }
+.dg-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.dg-name { font-size: 14px; font-weight: 700; flex-shrink: 0; }
+.dg-name small { font-size: 11.5px; color: var(--quiet); font-weight: 500; margin-left: 4px; }
+.dg-nums { font-size: 12.5px; color: var(--quiet); white-space: nowrap; }
+.dg-nums b { color: var(--text); }
+.dg-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--quiet); }
+.late-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.late-badge.ok { background: var(--green-soft); color: var(--green); }
+.late-badge.warn { background: rgba(217, 119, 6, 0.14); color: #B45309; }
+.late-badge.danger { background: rgba(198, 40, 40, 0.12); color: var(--red); }
+@media (prefers-color-scheme: dark) {
+  .late-badge.warn { background: rgba(245, 158, 11, 0.18); color: #FBBF24; }
+  .late-badge.danger { background: rgba(248, 113, 113, 0.16); color: #FCA5A5; }
+}
+.dash-list { display: flex; flex-direction: column; }
+.dm-row { display: flex; align-items: center; gap: 10px; padding: 9px 4px; min-height: 52px; }
+.dm-row + .dm-row { border-top: 1px solid var(--fill); }
+.dm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dm-line1 { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.dm-code { font-size: 12px; color: var(--quiet); font-weight: 600; flex-shrink: 0; }
+.dm-name { font-size: 14.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-name.empty { color: var(--faint); font-weight: 500; }
+.dm-group { font-size: 11.5px; font-weight: 600; color: var(--quiet); background: var(--fill); padding: 1px 6px; border-radius: 6px; flex-shrink: 0; }
+.dm-line2 { font-size: 12px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dm-tag.ok { color: var(--green); font-weight: 600; }
+.dm-tag.miss { color: var(--red); font-weight: 600; }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -194,7 +242,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     <div class="chips" id="groupChips"></div>
   </div>
 
-  <section class="hero">
+  <section class="hero" id="heroBox">
     <div class="hero-top">
       <div>
         <div class="hero-figure" id="heroCount">0<span class="unit">/ 20명</span></div>
@@ -215,6 +263,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     <button class="tab-btn active" type="button" data-tab="round">회차별</button>
     <button class="tab-btn" type="button" data-tab="member">조원별</button>
     <button class="tab-btn" type="button" data-tab="matrix">전체표</button>
+    <button class="tab-btn" type="button" data-tab="dashboard">대시보드</button>
   </nav>
 
   <main id="panelRound" class="card">
@@ -276,11 +325,87 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     <div class="matrix-wrap"><table class="matrix" id="matrixTable"></table></div>
   </section>
 
-  <section class="action-row">
+  <section id="panelDashboard" class="dash-panel hidden">
+    <div class="card">
+      <div class="card-title">기준 설정</div>
+      <div class="dash-setup">
+        <div class="dash-field">
+          <label class="field-label" for="dashBaseEp">기준 회차 (1~150)</label>
+          <div class="stepper">
+            <button class="stepper-btn" type="button" id="dashBaseMinus" aria-label="기준 회차 줄이기">−</button>
+            <input class="field-input" id="dashBaseEp" type="number" inputmode="numeric" min="1" max="150" step="1">
+            <button class="stepper-btn" type="button" id="dashBasePlus" aria-label="기준 회차 늘리기">+</button>
+          </div>
+        </div>
+        <div class="dash-field">
+          <label class="field-label" for="dashStartDate">통독 시작일 (선택)</label>
+          <input class="field-input" id="dashStartDate" type="date">
+          <p class="hint-note" id="dashDateHint">시작일을 넣으면 오늘 날짜 기준으로 기준 회차를 자동 계산합니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">전체 요약 <span class="dash-base-tag" id="dashBaseTag">기준 1회차</span></div>
+      <div class="dash-stats">
+        <div class="dash-stat">
+          <div class="dash-stat-label">기준 회차 완료</div>
+          <div class="dash-stat-val" id="dsBaseDone">0<span>/ 220명</span></div>
+          <div class="dash-stat-sub" id="dsBaseDoneSub">완료율 0%</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-label">누적 인증률</div>
+          <div class="dash-stat-val" id="dsRate">0%</div>
+          <div class="dash-stat-sub" id="dsRateSub">0 / 33,000건</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-label">1일 이상 밀린 인원</div>
+          <div class="dash-stat-val" id="dsLate">0<span>명</span></div>
+          <div class="dash-stat-sub" id="dsLateSub">기준 회차 미인증 0명</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">조별 체크 집계 <span class="dash-count">1~11조 · 220명</span></div>
+      <p class="hint-note">조를 누르면 그 조의 회차별 화면(기준 회차)으로 바로 이동합니다.</p>
+      <div class="dash-groups" id="dashGroupList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">미완료·밀린 조번 명단 <span class="dash-count" id="dashListCount">0명</span></div>
+      <div class="chips" id="dashGroupFilter"></div>
+      <div class="chips" id="dashStatusFilter">
+        <button class="chip active" type="button" data-dstatus="late">밀린 사람만</button>
+        <button class="chip" type="button" data-dstatus="base">기준 회차 미완료</button>
+        <button class="chip" type="button" data-dstatus="all">전체</button>
+      </div>
+      <p class="hint-note" id="dashListNote">밀린 일수 = 기준 회차 − 누적 완료 회차 (최소 0) · 1~2일은 주황, 3일 이상은 빨강</p>
+      <div class="toolbar">
+        <span class="hint-note" id="dashSortLabel">정렬</span>
+        <button class="text-btn" type="button" id="dashSortBtn">밀린 일수 많은순</button>
+      </div>
+      <div class="dash-list" id="dashMemberList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">조별 데이터 합치기</div>
+      <p class="hint-note">실시간 자동 동기화는 서버/구글시트 연동 시 가능합니다. 지금은 각 기기 브라우저 저장 + JSON 파일 합치기만 지원합니다. 조장님이 <b>내 조 데이터 내보내기(JSON)</b>로 보낸 파일을 파트장님이 <b>조별 데이터 합치기(JSON)</b>로 불러오면 이 브라우저에 저장되어 총 집계에 반영됩니다.</p>
+      <p class="hint-note" id="dashExportLabel">지금 선택된 조: 1조 (40401)</p>
+      <div class="action-row">
+        <button class="btn btn-fill" type="button" id="btnExportGroupJson">내 조 데이터 내보내기(JSON)</button>
+        <button class="btn btn-key" type="button" id="btnImportGroupJson">조별 데이터 합치기(JSON)</button>
+      </div>
+      <input type="file" id="dashImportFile" accept=".json,application/json" multiple class="hidden">
+      <p class="hint-note" id="dashImportResult"></p>
+    </div>
+  </section>
+
+  <section class="action-row" id="actionRow">
     <button class="btn btn-key" type="button" id="btnCopyStatus">현재 회차 카톡 복사</button>
     <a class="btn btn-fill" id="btnExportCsv" href="#" download="bbf4-40401-성경통독-인증현황.csv">엑셀(CSV) 저장</a>
   </section>
-  <p class="hint-note" style="text-align:center;">입력한 이름과 체크 내역은 이 기기 브라우저에 자동 저장됩니다. (백업은 CSV 저장)</p>
+  <p class="hint-note" id="bottomHint" style="text-align:center;">입력한 이름과 체크 내역은 이 기기 브라우저에 자동 저장됩니다. (백업은 CSV 저장)</p>
 </div>
 
 <div class="overlay" id="sheetEp">
@@ -366,10 +491,22 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   const epDone = ep => MEMBERS.reduce((a,m) => a + (isChecked(m.code,ep)?1:0), 0);
   const totalDone = () => MEMBERS.reduce((a,m) => a + memberDone(m.code), 0);
 
-  const qpGroup = parseInt(new URLSearchParams(location.search).get('g') || '', 10);
+  const urlParams = new URLSearchParams(location.search);
+  const qpGroupRaw = (urlParams.get('g') || '').trim();
+  const qpGroup = parseInt(qpGroupRaw, 10);
+  const qpView = (urlParams.get('view') || '').trim().toLowerCase();
+  const startInDash = qpView === 'dashboard' || qpGroupRaw.toLowerCase() === 'all';
   let activeGroup = (qpGroup >= 1 && qpGroup <= TOTAL_GROUPS) ? qpGroup : Math.min(TOTAL_GROUPS, Math.max(1, parseInt(localStorage.getItem('last_group') || '1', 10) || 1));
   let MEMBERS = buildMembers(activeGroup);
-  let activeTab = 'round', activeEp = 1, activeFilter = 'all', searchQuery = '', sortMode = 'code';
+  let activeTab = startInDash ? 'dashboard' : 'round', activeEp = 1, activeFilter = 'all', searchQuery = '', sortMode = 'code';
+
+  // 파트장 대시보드 상태
+  const DASH_TOTAL_MEMBERS = TOTAL_GROUPS * 20;
+  let dashBaseEp = Math.min(TOTAL_EP, Math.max(1, parseInt(localStorage.getItem('dash_base_ep') || '', 10) || 1));
+  let dashStartDate = localStorage.getItem('dash_start_date') || '';
+  let dashGroupFilter = 'all';    // 'all' | 1..11
+  let dashStatusFilter = 'late';  // 'late' | 'base' | 'all'
+  let dashSort = 'late';          // 'late' | 'code'
   let matrixRangeIdx = 0, epRangeIdx = 0, smCode = null, smRange = '0', editingCode = null, pendingAllAction = null;
 
   let toastTimer = null;
@@ -386,8 +523,13 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       const g = i + 1;
       return `<button class="group-chip ${g===activeGroup?'active':''}" type="button" data-group="${g}">${g}조</button>`;
     }).join('');
-    document.getElementById('appTitle').textContent = `${activeGroup}조 성경통독 인증`;
-    document.getElementById('appSub').textContent = `BBF 4기 · ${groupPrefix(activeGroup)} (20명 · 1~${TOTAL_EP}회차)`;
+    if (activeTab === 'dashboard') {
+      document.getElementById('appTitle').textContent = '파트장 대시보드';
+      document.getElementById('appSub').textContent = `BBF 4기 · 1~${TOTAL_GROUPS}조 전체 (${DASH_TOTAL_MEMBERS}명 · 1~${TOTAL_EP}회차)`;
+    } else {
+      document.getElementById('appTitle').textContent = `${activeGroup}조 성경통독 인증`;
+      document.getElementById('appSub').textContent = `BBF 4기 · ${groupPrefix(activeGroup)} (20명 · 1~${TOTAL_EP}회차)`;
+    }
   }
 
   function renderHero() {
@@ -482,11 +624,18 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   }
 
   function renderAll() {
+    const isDash = activeTab === 'dashboard';
     renderGroupStrip();
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===activeTab));
+    document.getElementById('heroBox').classList.toggle('hidden', isDash);
+    document.getElementById('actionRow').classList.toggle('hidden', isDash);
+    document.getElementById('bottomHint').classList.toggle('hidden', isDash);
+    document.getElementById('btnCopyTop').classList.toggle('hidden', isDash);
     document.getElementById('panelRound').classList.toggle('hidden', activeTab!=='round');
     document.getElementById('panelMember').classList.toggle('hidden', activeTab!=='member');
     document.getElementById('panelMatrix').classList.toggle('hidden', activeTab!=='matrix');
+    document.getElementById('panelDashboard').classList.toggle('hidden', !isDash);
+    if (isDash) { renderDashboard(); return; }
     renderHero();
     if (activeTab==='round') renderRound(); else if (activeTab==='member') renderMembers(); else renderMatrix();
     updateCsvLink();
@@ -614,6 +763,260 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   });
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeSheet(b.dataset.close)));
   document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target===o) closeSheet(o.id); }));
+
+  // ======================== 파트장 대시보드 ========================
+  const dashPct = v => { const r = Math.round(v * 10) / 10; return (Number.isInteger(r) ? String(r) : r.toFixed(1)) + '%'; };
+
+  function calcBaseFromStart(dateStr) {
+    const p = String(dateStr || '').split('-').map(Number);
+    if (p.length !== 3 || !p[0] || !p[1] || !p[2]) return null;
+    const start = new Date(p[0], p[1] - 1, p[2]);
+    if (isNaN(start.getTime())) return null;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.round((today - start) / 86400000);
+    const dayNo = diffDays + 1;
+    return { diffDays, dayNo, ep: Math.min(TOTAL_EP, Math.max(1, dayNo)) };
+  }
+
+  function computeDashRows(baseEp) {
+    const rows = [];
+    for (let g = 1; g <= TOTAL_GROUPS; g++) {
+      for (const m of buildMembers(g)) {
+        const done = memberDone(m.code);
+        rows.push({
+          code: m.code, g, shortNo: m.shortNo, name: getName(m), done,
+          baseChecked: isChecked(m.code, baseEp),
+          daysLate: Math.max(0, baseEp - done)
+        });
+      }
+    }
+    return rows;
+  }
+
+  function renderDashboard() {
+    const baseEp = dashBaseEp;
+    const baseInput = document.getElementById('dashBaseEp');
+    if (document.activeElement !== baseInput) baseInput.value = String(baseEp);
+    const dateInput = document.getElementById('dashStartDate');
+    if (document.activeElement !== dateInput) dateInput.value = dashStartDate || '';
+    const dateHint = document.getElementById('dashDateHint');
+    if (dashStartDate) {
+      const info = calcBaseFromStart(dashStartDate);
+      if (info) {
+        dateHint.textContent = `시작일 기준 오늘은 ${info.dayNo}일차 → 기준 ${info.ep}회차로 계산합니다.` + (info.dayNo > TOTAL_EP ? ' (150회차로 고정)' : (info.dayNo < 1 ? ' (시작일 전이라 1회차로 고정)' : ''));
+      } else {
+        dateHint.textContent = '시작일 형식을 읽을 수 없어 기준 회차를 자동 계산하지 않았습니다.';
+      }
+    } else {
+      dateHint.textContent = '시작일을 넣으면 오늘 날짜 기준으로 기준 회차를 자동 계산합니다.';
+    }
+    document.getElementById('dashBaseTag').textContent = `기준 ${baseEp}회차`;
+    document.getElementById('dashExportLabel').textContent = `지금 선택된 조: ${activeGroup}조 (${groupPrefix(activeGroup)})`;
+
+    const rows = computeDashRows(baseEp);
+
+    // 전체 요약
+    const baseDone = rows.filter(r => r.baseChecked).length;
+    const totalChecks = rows.reduce((a, r) => a + r.done, 0);
+    const maxChecks = DASH_TOTAL_MEMBERS * TOTAL_EP;
+    const ratePct = maxChecks ? totalChecks / maxChecks * 100 : 0;
+    const lateCount = rows.filter(r => r.daysLate >= 1).length;
+    document.getElementById('dsBaseDone').innerHTML = `${baseDone}<span>/ ${DASH_TOTAL_MEMBERS}명</span>`;
+    document.getElementById('dsBaseDoneSub').textContent = `기준 ${baseEp}회차 완료율 ${dashPct(DASH_TOTAL_MEMBERS ? baseDone / DASH_TOTAL_MEMBERS * 100 : 0)}`;
+    document.getElementById('dsRate').textContent = dashPct(ratePct);
+    document.getElementById('dsRateSub').textContent = `${totalChecks.toLocaleString()} / ${maxChecks.toLocaleString()}건`;
+    document.getElementById('dsLate').innerHTML = `${lateCount}<span>명</span>`;
+    document.getElementById('dsLateSub').textContent = `기준 ${baseEp}회차 미인증 ${DASH_TOTAL_MEMBERS - baseDone}명`;
+
+    // 조별 체크 집계
+    let gh = '';
+    for (let g = 1; g <= TOTAL_GROUPS; g++) {
+      const gr = rows.filter(r => r.g === g);
+      const done = gr.filter(r => r.baseChecked).length;
+      const todo = gr.length - done;
+      const late = gr.filter(r => r.daysLate >= 1).length;
+      const pct = Math.round(done / gr.length * 100);
+      gh += `<button class="dg-row" type="button" data-dg="${g}">
+        <div class="dg-top">
+          <span class="dg-name">${g}조<small>${groupPrefix(g)}</small></span>
+          <span class="dg-nums">완료 <b>${done}</b> · 미완료 <b>${todo}</b> · ${pct}%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="dg-meta"><span>기준 ${baseEp}회차 완료율</span><span class="late-badge ${late >= 1 ? 'warn' : 'ok'}">밀린 인원 ${late}명</span></div>
+      </button>`;
+    }
+    document.getElementById('dashGroupList').innerHTML = gh;
+
+    // 명단 필터 UI
+    const gf = document.getElementById('dashGroupFilter');
+    if (!gf.dataset.built) {
+      gf.innerHTML = `<button class="chip" type="button" data-dgroup="all">전체</button>` + Array.from({ length: TOTAL_GROUPS }, (_, i) => `<button class="chip" type="button" data-dgroup="${i + 1}">${i + 1}조</button>`).join('');
+      gf.dataset.built = '1';
+    }
+    gf.querySelectorAll('[data-dgroup]').forEach(b => b.classList.toggle('active', String(dashGroupFilter) === b.dataset.dgroup));
+    document.querySelectorAll('#dashStatusFilter [data-dstatus]').forEach(b => b.classList.toggle('active', dashStatusFilter === b.dataset.dstatus));
+    document.getElementById('dashSortBtn').textContent = dashSort === 'late' ? '밀린 일수 많은순' : '조번순';
+
+    let list = rows.slice();
+    if (dashGroupFilter !== 'all') list = list.filter(r => r.g === Number(dashGroupFilter));
+    if (dashStatusFilter === 'late') list = list.filter(r => r.daysLate >= 1);
+    else if (dashStatusFilter === 'base') list = list.filter(r => !r.baseChecked);
+    if (dashSort === 'late') list.sort((a, b) => b.daysLate - a.daysLate || b.done - a.done || a.code.localeCompare(b.code));
+    else list.sort((a, b) => a.code.localeCompare(b.code));
+
+    document.getElementById('dashListCount').textContent = `${list.length.toLocaleString()}명`;
+    const listEl = document.getElementById('dashMemberList');
+    if (!list.length) {
+      listEl.innerHTML = `<div class="empty-msg">${dashStatusFilter === 'late' ? '밀린 조원이 없어요. 모두 기준 회차를 따라오고 있어요!' : '해당하는 조원이 없어요.'}</div>`;
+    } else {
+      listEl.innerHTML = list.map(r => {
+        const nm = r.name || `조원 ${r.shortNo}`;
+        const cls = r.daysLate >= 3 ? 'danger' : (r.daysLate >= 1 ? 'warn' : 'ok');
+        const badge = r.daysLate >= 1 ? `${r.daysLate}일(회차) 밀림` : '완료!';
+        const baseTag = r.baseChecked ? `<span class="dm-tag ok">기준 ${baseEp}회차 인증</span>` : `<span class="dm-tag miss">기준 ${baseEp}회차 미인증</span>`;
+        return `<div class="dm-row">
+          <div class="dm-main">
+            <div class="dm-line1"><span class="dm-code">${r.code}</span><span class="dm-name ${r.name ? '' : 'empty'}">${esc(nm)}</span><span class="dm-group">${r.g}조</span></div>
+            <div class="dm-line2">완료 ${r.done}회차 · ${baseTag}</div>
+          </div>
+          <span class="late-badge ${cls}">${badge}</span>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  function setDashBaseEp(v) {
+    v = parseInt(v, 10);
+    if (!Number.isFinite(v)) v = 1;
+    dashBaseEp = Math.min(TOTAL_EP, Math.max(1, v));
+    localStorage.setItem('dash_base_ep', String(dashBaseEp));
+    if (activeTab === 'dashboard') renderDashboard();
+  }
+
+  function jumpToGroup(g) {
+    if (!(g >= 1 && g <= TOTAL_GROUPS)) return;
+    activeGroup = g;
+    localStorage.setItem('last_group', String(g));
+    MEMBERS = buildMembers(g);
+    smCode = null;
+    activeEp = dashBaseEp;
+    activeTab = 'round';
+    document.getElementById('confirmAllBox').classList.add('hidden');
+    renderAll();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
+  }
+
+  function exportGroupJson(g) {
+    const members = buildMembers(g).map(m => {
+      const done = [];
+      for (let ep = 1; ep <= TOTAL_EP; ep++) if (isChecked(m.code, ep)) done.push(ep);
+      return { code: m.code, name: getName(m), done };
+    });
+    const payload = { app: 'bbf4-tongdok-check', version: 1, group: g, groupCode: groupPrefix(g), exportedAt: new Date().toISOString(), totalEp: TOTAL_EP, members };
+    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bbf4-${groupPrefix(g)}-성경통독-데이터.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast(`${g}조(${groupPrefix(g)}) 데이터를 내보냈어요`);
+  }
+
+  function clearGroupLocalData(g) {
+    const codes = new Set(buildMembers(g).map(m => m.code));
+    const removeKeys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k) continue;
+      if (k.startsWith('m_')) { const c = k.split('_')[1]; if (codes.has(c)) removeKeys.push(k); }
+      else if (k.startsWith('name_')) { const c = k.slice(5); if (codes.has(c)) removeKeys.push(k); }
+    }
+    removeKeys.forEach(k => localStorage.removeItem(k));
+  }
+
+  async function importGroupJsonFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    const results = [];
+    for (const f of files) {
+      let parsed;
+      try { parsed = JSON.parse(await f.text()); }
+      catch (_) { results.push(`${f.name}: JSON을 읽을 수 없어 건너뜀`); continue; }
+      const items = Array.isArray(parsed) ? parsed : [parsed];
+      for (const d of items) {
+        if (!d || d.app !== 'bbf4-tongdok-check' || !Array.isArray(d.members)) { results.push(`${f.name}: 이 앱에서 내보낸 파일이 아니어서 건너뜀`); continue; }
+        let g = Number(d.group);
+        if (!(g >= 1 && g <= TOTAL_GROUPS) && typeof d.groupCode === 'string' && /^404\d{2}$/.test(d.groupCode)) g = parseInt(d.groupCode.slice(3), 10);
+        if (!(g >= 1 && g <= TOTAL_GROUPS)) { results.push(`${f.name}: 조 번호를 알 수 없어 건너뜀`); continue; }
+        const validCodes = new Set(buildMembers(g).map(m => m.code));
+        clearGroupLocalData(g);
+        let applied = 0, checks = 0;
+        for (const mm of d.members) {
+          if (!mm || typeof mm.code !== 'string' || !validCodes.has(mm.code)) continue;
+          applied++;
+          if (typeof mm.name === 'string') { const nm = mm.name.trim().slice(0, 20); if (nm) localStorage.setItem(`name_${mm.code}`, nm); }
+          if (Array.isArray(mm.done)) {
+            const seen = new Set();
+            for (const epRaw of mm.done) {
+              const ep = Number(epRaw);
+              if (Number.isInteger(ep) && ep >= 1 && ep <= TOTAL_EP && !seen.has(ep)) { seen.add(ep); localStorage.setItem(`m_${mm.code}_${ep}`, '1'); checks++; }
+            }
+          }
+        }
+        results.push(`✅ ${g}조(${groupPrefix(g)}) 합치기 완료 — ${applied}명 · 인증 ${checks.toLocaleString()}건`);
+      }
+    }
+    document.getElementById('dashImportResult').textContent = results.join(' / ');
+    showToast('조별 데이터 합치기 완료');
+    renderAll();
+  }
+
+  document.getElementById('dashBaseMinus').addEventListener('click', () => setDashBaseEp(dashBaseEp - 1));
+  document.getElementById('dashBasePlus').addEventListener('click', () => setDashBaseEp(dashBaseEp + 1));
+  document.getElementById('dashBaseEp').addEventListener('change', e => { setDashBaseEp(e.target.value); e.target.value = String(dashBaseEp); });
+  document.getElementById('dashBaseEp').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+  document.getElementById('dashStartDate').addEventListener('change', e => {
+    dashStartDate = e.target.value || '';
+    if (dashStartDate) {
+      localStorage.setItem('dash_start_date', dashStartDate);
+      const info = calcBaseFromStart(dashStartDate);
+      if (info) { dashBaseEp = info.ep; localStorage.setItem('dash_base_ep', String(dashBaseEp)); }
+    } else {
+      localStorage.removeItem('dash_start_date');
+    }
+    if (activeTab === 'dashboard') renderDashboard();
+    if (dashStartDate) showToast(`시작일 기준 ${dashBaseEp}회차로 계산했어요`);
+  });
+  document.getElementById('dashGroupFilter').addEventListener('click', e => {
+    const b = e.target.closest('[data-dgroup]'); if (!b) return;
+    dashGroupFilter = b.dataset.dgroup === 'all' ? 'all' : Number(b.dataset.dgroup);
+    if (activeTab === 'dashboard') renderDashboard();
+  });
+  document.getElementById('dashStatusFilter').addEventListener('click', e => {
+    const b = e.target.closest('[data-dstatus]'); if (!b) return;
+    dashStatusFilter = b.dataset.dstatus;
+    if (activeTab === 'dashboard') renderDashboard();
+  });
+  document.getElementById('dashSortBtn').addEventListener('click', () => {
+    dashSort = dashSort === 'late' ? 'code' : 'late';
+    if (activeTab === 'dashboard') renderDashboard();
+  });
+  document.getElementById('dashGroupList').addEventListener('click', e => {
+    const b = e.target.closest('[data-dg]'); if (!b) return;
+    jumpToGroup(Number(b.dataset.dg));
+  });
+  document.getElementById('btnExportGroupJson').addEventListener('click', () => exportGroupJson(activeGroup));
+  document.getElementById('btnImportGroupJson').addEventListener('click', () => document.getElementById('dashImportFile').click());
+  document.getElementById('dashImportFile').addEventListener('change', e => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    importGroupJsonFiles(files);
+  });
+
   renderAll();
 })();
 </script>
