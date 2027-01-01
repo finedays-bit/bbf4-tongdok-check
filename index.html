@@ -320,6 +320,20 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .dg-copy-btn { min-height: 36px; padding: 0 13px; border-radius: 10px; background: var(--card); font-size: 12.5px; font-weight: 700; color: var(--text); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .dg-copy-btn .ico { width: 14px; height: 14px; }
 .dm-line3 { font-size: 12px; color: var(--red); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* ---- 실시간 구글 시트 동기화 ---- */
+.sync-bar { display: flex; align-items: center; gap: 8px; background: var(--card); border-radius: 14px; padding: 6px 8px 6px 12px; min-height: 40px; }
+.sync-dot { width: 9px; height: 9px; border-radius: 999px; background: var(--faint); flex-shrink: 0; }
+.sync-bar.ok .sync-dot { background: var(--green); }
+.sync-bar.saving .sync-dot, .sync-bar.connecting .sync-dot { background: #D97706; }
+.sync-bar.offline .sync-dot { background: var(--red); }
+.sync-text { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sync-refresh { min-height: 34px; padding: 0 12px; border-radius: 10px; background: var(--fill); color: var(--text); font-size: 12.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.sync-refresh:disabled { opacity: 0.55; }
+.sync-setup-box { background: var(--fill); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.sync-setup-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.sync-setup-scope { font-size: 11px; font-weight: 600; color: var(--quiet); }
+.sync-setup-row { display: flex; gap: 6px; align-items: stretch; }
+.sync-setup-row .field-input { flex: 1; min-width: 0; min-height: 40px; font-size: 12.5px; padding: 0 10px; }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -337,6 +351,12 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       </button>
     </div>
   </header>
+
+  <div class="sync-bar hidden" id="syncBar" role="status" aria-live="polite">
+    <span class="sync-dot" id="syncDot"></span>
+    <span class="sync-text" id="syncText">실시간 연결됨 · 방금 갱신</span>
+    <button class="sync-refresh" type="button" id="btnSyncRefresh">새로고침</button>
+  </div>
 
   <section class="admin-bar hidden" id="adminBar">
     <div class="admin-bar-top">
@@ -511,6 +531,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       </div>
       <div class="action-row">
         <button class="btn btn-key" type="button" id="btnDashCopyAll">전체 조 요약 카톡 복사</button>
+        <button class="btn btn-fill hidden" type="button" id="btnDashSyncRefresh">실시간 새로고침</button>
       </div>
       <p class="hint-note" id="dashCopyHint">기준 읽기일(주일 제외) 기준으로 1~11조 전체 현황을 카톡 양식으로 복사합니다.</p>
     </div>
@@ -539,7 +560,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
     <div class="card">
       <div class="card-title">조별 데이터 합치기</div>
-      <p class="hint-note">실시간 자동 동기화는 서버/구글시트 연동 시 가능합니다. 지금은 각 기기 브라우저 저장 + JSON 파일 합치기만 지원합니다. 조장님이 <b>내 조 데이터 내보내기(JSON)</b>로 보낸 파일을 파트장님이 <b>조별 데이터 합치기(JSON)</b>로 불러오면 이 브라우저에 저장되어 총 집계에 반영됩니다.</p>
+      <p class="hint-note" id="dashMergeHint">실시간 자동 동기화는 서버/구글시트 연동 시 가능합니다. 지금은 각 기기 브라우저 저장 + JSON 파일 합치기만 지원합니다. 조장님이 <b>내 조 데이터 내보내기(JSON)</b>로 보낸 파일을 파트장님이 <b>조별 데이터 합치기(JSON)</b>로 불러오면 이 브라우저에 저장되어 총 집계에 반영됩니다.</p>
       <p class="hint-note" id="dashExportLabel">지금 선택된 조: 1조 (40401)</p>
       <p class="hint-note hidden" id="dashAdminNote">관리자 모드(6조 조장 4040600)예요. 위의 보기 전환 버튼으로 6조 조장 화면과 파트장 대시보드를 오가고, 1~11조 조장이 보낸 파일을 모두 합칠 수 있습니다.</p>
       <div class="action-row">
@@ -548,6 +569,15 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       </div>
       <input type="file" id="dashImportFile" accept=".json,application/json" multiple class="hidden">
       <p class="hint-note" id="dashImportResult"></p>
+      <div class="sync-setup-box hidden" id="syncSetupBox">
+        <div class="sync-setup-title">실시간 시트 연결 설정 <span class="sync-setup-scope">관리자 · 이 기기에만 적용</span></div>
+        <p class="hint-note" id="syncSetupStatus"></p>
+        <div class="sync-setup-row">
+          <input class="field-input" id="syncUrlInput" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false">
+          <button class="mini-btn primary" type="button" id="btnSyncUrlSave">저장</button>
+          <button class="mini-btn" type="button" id="btnSyncUrlClear">해제</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -611,6 +641,9 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   const TOTAL_EP = 151, TOTAL_GROUPS = 11;
   const RANGES = [[1,38],[39,76],[77,114],[115,151]];
   const DEFAULT_START = '2027-01-01';
+  // 실시간 구글 시트 동기화(Apps Script 웹 앱) — 배포 후 웹 앱 URL(.../exec)을 이 한 줄에 넣고 푸시하면
+  // 1~11조 전체 링크가 별도 설정 없이 자동으로 실시간 연결됩니다. 비워 두면 기존처럼 이 기기에만 저장됩니다.
+  const DEFAULT_SYNC_URL = '';
   // 조별 확정 인원 (총 210명) · 9조는 조번이 01부터 시작
   const GROUPS = [null,
     {count:21,start:0},{count:19,start:0},{count:25,start:0},{count:19,start:0},
@@ -791,6 +824,13 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
   const isChecked = (c, ep) => localStorage.getItem(`m_${c}_${ep}`) === '1';
   const setChecked = (c, ep, v) => v ? localStorage.setItem(`m_${c}_${ep}`, '1') : localStorage.removeItem(`m_${c}_${ep}`);
+  const groupOfCode = code => parseInt(String(code).slice(3, 5), 10);
+  // 화면에서 조원을 체크/해제할 때 쓰는 단일 진입점 — 로컬에 즉시 저장(낙관적 업데이트)하고,
+  // 실시간 연결이 켜져 있으면 서버로 보낼 전송 큐에 넣는다. (연결 전에는 예전과 100% 동일하게 로컬만 저장)
+  function recordToggle(code, ep, v) {
+    setChecked(code, ep, v);
+    enqueueSync(groupOfCode(code), code, ep, v);
+  }
   const getName = m => (localStorage.getItem(`name_${m.code}`) || '').trim();
   const displayName = m => getName(m) || `조원 ${m.shortNo}`;
   const memberDone = c => { let n = 0; for (let e=1; e<=TOTAL_EP; e++) if (isChecked(c,e)) n++; return n; };
@@ -1255,7 +1295,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   document.getElementById('confirmAllNo').addEventListener('click', () => { document.getElementById('confirmAllBox').classList.add('hidden'); pendingAllAction = null; });
   document.getElementById('confirmAllYes').addEventListener('click', () => {
     if (pendingAllAction === null) return;
-    for (const m of MEMBERS) setChecked(m.code, activeEp, pendingAllAction);
+    for (const m of MEMBERS) recordToggle(m.code, activeEp, pendingAllAction);
     document.getElementById('confirmAllBox').classList.add('hidden');
     showToast(pendingAllAction ? '전체 체크 완료' : '전체 해제 완료');
     pendingAllAction = null; renderAll();
@@ -1263,7 +1303,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   document.getElementById('memberList').addEventListener('click', e => {
     const ed = e.target.closest('[data-edit]'); if (ed) { e.stopPropagation(); openNameEditor(ed.dataset.edit); return; }
     const row = e.target.closest('[data-toggle]'); if (!row) return;
-    setChecked(row.dataset.toggle, activeEp, !isChecked(row.dataset.toggle, activeEp));
+    recordToggle(row.dataset.toggle, activeEp, !isChecked(row.dataset.toggle, activeEp));
     renderHero(); renderRound(); updateCsvLink();
   });
   document.getElementById('btnSortMember').addEventListener('click', () => { sortMode = sortMode==='code'?'desc':(sortMode==='desc'?'asc':'code'); renderMembers(); });
@@ -1277,7 +1317,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     const rt = e.target.closest('[data-rest-ep]'); if (rt) { showToast('주일은 체크하지 않아요'); return; }
     const t = e.target.closest('[data-sm-ep]'); if (!t || !smCode) return;
     const ep = Number(t.dataset.smEp), next = !isChecked(smCode, ep);
-    setChecked(smCode, ep, next); t.classList.toggle('checked', next);
+    recordToggle(smCode, ep, next); t.classList.toggle('checked', next);
     const c = memberDone(smCode);
     document.getElementById('smStat').textContent = `${c} / ${TOTAL_EP}회차 완료 (${Math.round(c/TOTAL_EP*100)}%)`;
     renderHero(); if (activeTab==='member') renderMembers(); updateCsvLink();
@@ -1293,14 +1333,14 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   document.getElementById('matrixTable').addEventListener('click', e => {
     const cell = e.target.closest('[data-mx]'); if (!cell) return;
     const [code, epStr] = cell.dataset.mx.split(':'), ep = Number(epStr), next = !isChecked(code, ep);
-    setChecked(code, ep, next); cell.classList.toggle('on', next);
+    recordToggle(code, ep, next); cell.classList.toggle('on', next);
     const tr = cell.closest('tr'); if (tr) tr.querySelector('.sum-col').textContent = String(memberDone(code));
     renderHero(); updateCsvLink();
   });
   document.getElementById('epRestBox').addEventListener('click', e => {
     const clearBtn = e.target.closest('#btnClearRest');
     if (clearBtn) {
-      for (const m of MEMBERS) setChecked(m.code, activeEp, false);
+      for (const m of MEMBERS) recordToggle(m.code, activeEp, false);
       showToast('주일에 남아 있던 체크를 지웠어요');
       renderAll(); return;
     }
@@ -1438,6 +1478,13 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     document.getElementById('dashBaseTag').textContent = `기준 ${baseEp}일차 · ${baseInfo.d}(${baseInfo.w})${baseHoly ? ' 주일' : ''}`;
     document.getElementById('dashExportLabel').textContent = `지금 선택된 조: ${activeGroup}조 (${groupPrefix(activeGroup)})`;
     document.getElementById('dashAdminNote').classList.toggle('hidden', !isAdmin);
+    const dashSyncBtn = document.getElementById('btnDashSyncRefresh');
+    if (dashSyncBtn) dashSyncBtn.classList.toggle('hidden', !syncOn);
+    const mergeHintEl = document.getElementById('dashMergeHint');
+    if (mergeHintEl) mergeHintEl.innerHTML = syncOn
+      ? '실시간 시트 연동이 켜져 있어요 — 조장님이 체크하면 1~11조 전체 집계에 자동으로 반영됩니다. (JSON 내보내기·합치기는 연동 전 데이터 백업·이전용입니다.)'
+      : '실시간 자동 동기화는 서버/구글시트 연동 시 가능합니다. 지금은 각 기기 브라우저 저장 + JSON 파일 합치기만 지원합니다. 조장님이 <b>내 조 데이터 내보내기(JSON)</b>로 보낸 파일을 파트장님이 <b>조별 데이터 합치기(JSON)</b>로 불러오면 이 브라우저에 저장되어 총 집계에 반영됩니다.';
+    renderSyncSetup();
 
     const rows = computeDashRows(baseEp);
 
@@ -1680,7 +1727,378 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
   });
 
+  // ======================== 실시간 구글 시트 동기화 ========================
+  // · 화면 조작은 즉시 반영(낙관적 업데이트)되고, 백그라운드로 Apps Script 웹 앱에 POST
+  //   (Content-Type: text/plain → CORS preflight 없음)
+  // · 페이지 로드·새로고침·자동 갱신 때 GET 으로 서버 최신 현황을 받아 로컬에 반영
+  // · 전송 실패 시 로컬 저장 유지 + 큐(bbf4_sync_queue)에 보관 후 자동 재시도
+  // · DEFAULT_SYNC_URL·?sync=·localStorage 어디에도 주소가 없으면 아무 것도 하지 않음(기존 로컬 전용과 100% 동일)
+  const SYNC_URL_KEY = 'bbf4_sync_url';
+  const SYNC_QUEUE_KEY = 'bbf4_sync_queue';
+  const SYNC_SEEDED_KEY = 'bbf4_sync_seeded_v1';
+  const syncNormalizeUrl = u => { const s = String(u || '').trim(); return /^https:\/\//i.test(s) ? s : ''; };
+  let syncUrl = syncNormalizeUrl(urlParams.get('sync'));
+  if (syncUrl) { try { localStorage.setItem(SYNC_URL_KEY, syncUrl); } catch (_) {} }
+  if (!syncUrl) {
+    let savedUrl = '';
+    try { savedUrl = syncNormalizeUrl(localStorage.getItem(SYNC_URL_KEY)); } catch (_) {}
+    syncUrl = savedUrl || syncNormalizeUrl(DEFAULT_SYNC_URL);
+  }
+  let syncOn = !!syncUrl;
+  const syncPending = new Map();   // key "code_ep" → { group, code, ep, checked } : 아직 서버에 반영되지 않은 내 변경
+  const syncState = {
+    status: syncOn ? 'connecting' : 'off', lastAt: 0, pulling: false, inflight: false, writeSeq: 0,
+    flushTimer: null, retryTimer: null, pullTimer: null, error: '', offlineNotified: false
+  };
+
+  function loadSyncQueue() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || '[]');
+      if (!Array.isArray(arr)) return;
+      for (const it of arr) {
+        if (!it || typeof it.code !== 'string') continue;
+        const ep = Number(it.ep);
+        if (!(ep >= 1 && ep <= TOTAL_EP)) continue;
+        syncPending.set(`${it.code}_${ep}`, { group: groupOfCode(it.code), code: it.code, ep, checked: !!it.checked });
+      }
+    } catch (_) {}
+  }
+  function saveSyncQueue() {
+    try {
+      if (syncPending.size) localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(Array.from(syncPending.values())));
+      else localStorage.removeItem(SYNC_QUEUE_KEY);
+    } catch (_) {}
+  }
+
+  // 체크/해제 한 건을 서버 전송 큐에 넣는다. 0.3초 안에 들어온 변경은 한 요청으로 모아 보낸다.
+  function enqueueSync(group, code, ep, checked) {
+    if (!syncOn) return;
+    syncPending.set(`${code}_${ep}`, { group: Number(group) || groupOfCode(code), code, ep: Number(ep), checked: !!checked });
+    saveSyncQueue();
+    setSyncStatus('saving');
+    clearTimeout(syncState.flushTimer);
+    syncState.flushTimer = setTimeout(() => { syncState.flushTimer = null; flushSync(); }, 300);
+  }
+
+  // 대기 중인 변경을 서버 액션으로 묶는다.
+  //  · 조+일차 전체(조원 수만큼)면 bulk 1회, 1건이면 toggle, 나머지는 batch 1회
+  function buildSyncRequests(entries) {
+    const byGroupEp = new Map();
+    for (const e of entries) {
+      const k = `${e.group}_${e.ep}`;
+      if (!byGroupEp.has(k)) byGroupEp.set(k, []);
+      byGroupEp.get(k).push(e);
+    }
+    const reqs = [];
+    const rest = [];
+    for (const list of byGroupEp.values()) {
+      const g = list[0].group, ep = list[0].ep;
+      if (list.length > 1 && list.length === groupSize(g)) {
+        reqs.push({ action: 'bulk', group: g, ep, items: list.map(x => ({ code: x.code, checked: x.checked })) });
+      } else {
+        for (const x of list) rest.push(x);
+      }
+    }
+    if (rest.length === 1) {
+      const e = rest[0];
+      reqs.push({ action: 'toggle', group: e.group, code: e.code, ep: e.ep, checked: e.checked });
+    } else if (rest.length > 1) {
+      reqs.push({ action: 'batch', entries: rest.map(e => ({ group: e.group, code: e.code, ep: e.ep, checked: e.checked })) });
+    }
+    return reqs;
+  }
+
+  async function syncPostJson(payload) {
+    const res = await fetch(syncUrl, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // CORS preflight를 피하려고 text/plain
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }
+
+  function scheduleSyncRetry() {
+    if (syncState.retryTimer) return;
+    syncState.retryTimer = setTimeout(() => { syncState.retryTimer = null; flushSync(); }, 6000);
+  }
+
+  async function flushSync() {
+    if (!syncOn || syncState.inflight) return false;
+    if (!syncPending.size) { if (syncState.status === 'saving') setSyncStatus(navigator.onLine === false ? 'offline' : 'ok'); return true; }
+    const sent = Array.from(syncPending.values());
+    const reqs = buildSyncRequests(sent);
+    syncState.inflight = true;
+    setSyncStatus('saving');
+    try {
+      for (const req of reqs) {
+        const res = await syncPostJson(req);
+        if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || '저장 응답 오류');
+      }
+      // 보내는 동안 같은 항목을 다시 바꿨으면 그 최신 변경은 큐에 남긴다
+      for (const e of sent) {
+        const k = `${e.code}_${e.ep}`;
+        const cur = syncPending.get(k);
+        if (cur && cur.checked === e.checked) syncPending.delete(k);
+      }
+      saveSyncQueue();
+      syncState.inflight = false;
+      syncState.writeSeq += 1;
+      syncState.lastAt = Date.now();
+      syncState.offlineNotified = false;
+      setSyncStatus(syncPending.size ? 'saving' : 'ok');
+      if (syncPending.size) {
+        clearTimeout(syncState.flushTimer);
+        syncState.flushTimer = setTimeout(() => { syncState.flushTimer = null; flushSync(); }, 120);
+      }
+      return true;
+    } catch (err) {
+      syncState.inflight = false;
+      syncState.error = String((err && err.message) || err);
+      setSyncStatus('offline');
+      scheduleSyncRetry();
+      if (!syncState.offlineNotified) {
+        syncState.offlineNotified = true;
+        showToast('저장 실패 — 이 기기에 보관 중 · 자동으로 다시 시도할게요');
+      }
+      return false;
+    }
+  }
+
+  async function syncGetChecks() {
+    const sep = syncUrl.indexOf('?') >= 0 ? '&' : '?';
+    const res = await fetch(syncUrl + sep + '_ts=' + Date.now(), { method: 'GET', redirect: 'follow', cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data || data.ok !== true) throw new Error((data && data.error) || '서버 응답 오류');
+    return (data.checks && typeof data.checks === 'object') ? data.checks : {};
+  }
+
+  const hasSeededSync = () => { try { return localStorage.getItem(SYNC_SEEDED_KEY) === '1'; } catch (_) { return true; } };
+  const markSeededSync = () => { try { localStorage.setItem(SYNC_SEEDED_KEY, '1'); } catch (_) {} };
+
+  // 이 기기에 처음 연결할 때 한 번: 기기에만 있던 체크를 서버로 올려 합친다(조장 기기에 있던 기록 보호).
+  // 실패하면 -1을 돌려주고 서버 데이터로 덮어쓰지 않는다.
+  async function seedLocalToServer() {
+    const entries = [];
+    for (let g = 1; g <= TOTAL_GROUPS; g++) {
+      for (const m of buildMembers(g)) {
+        for (let ep = 1; ep <= TOTAL_EP; ep++) {
+          if (isChecked(m.code, ep)) entries.push({ group: g, code: m.code, ep, checked: true });
+        }
+      }
+    }
+    if (!entries.length) return 0;
+    const CHUNK = 400;
+    let sent = 0;
+    for (let i = 0; i < entries.length; i += CHUNK) {
+      let ok = false;
+      for (let attempt = 0; attempt < 2 && !ok; attempt++) {
+        try {
+          const res = await syncPostJson({ action: 'batch', entries: entries.slice(i, i + CHUNK) });
+          if (res && res.ok === true) ok = true;
+        } catch (_) { ok = false; }
+      }
+      if (!ok) return -1;
+      sent += Math.min(CHUNK, entries.length - i);
+    }
+    return sent;
+  }
+
+  // 서버 현황(checks)을 로컬에 반영. 아직 못 올린 내 변경(syncPending)은 건드리지 않는다.
+  function applyServerChecks(checks) {
+    let changed = false;
+    for (let g = 1; g <= TOTAL_GROUPS; g++) {
+      for (const m of buildMembers(g)) {
+        const raw = checks && Array.isArray(checks[m.code]) ? checks[m.code] : [];
+        const onSet = new Set();
+        for (const epVal of raw) { const ep = Number(epVal); if (Number.isInteger(ep) && ep >= 1 && ep <= TOTAL_EP) onSet.add(ep); }
+        for (let ep = 1; ep <= TOTAL_EP; ep++) {
+          const key = `${m.code}_${ep}`;
+          if (syncPending.has(key)) continue;
+          const want = onSet.has(ep);
+          const cur = isChecked(m.code, ep);
+          if (want && !cur) { localStorage.setItem(`m_${key}`, '1'); changed = true; }
+          else if (!want && cur) { localStorage.removeItem(`m_${key}`); changed = true; }
+        }
+      }
+    }
+    return changed;
+  }
+
+  function refreshAfterSync() {
+    renderAll();
+    if (smCode) renderMemberSheet();
+  }
+
+  // 서버 최신 현황을 받아 반영한다. opts: { manual:true → 상태 "연결 중…" 표시, toast:true → 결과 토스트 }
+  async function syncPull(opts) {
+    opts = opts || {};
+    if (!syncOn || syncState.pulling) return false;
+    syncState.pulling = true;
+    setSyncRefreshBusy(true);
+    if (opts.manual) setSyncStatus(syncState.status === 'saving' ? 'saving' : 'connecting');
+    try {
+      if (navigator.onLine === false) throw new Error('offline');
+      // 1) 이 기기 첫 연결이면 기기에만 있던 체크를 서버로 올려 합친다
+      if (!hasSeededSync()) {
+        const uploaded = await seedLocalToServer();
+        if (uploaded < 0) throw new Error('체크를 서버로 올리지 못했어요');
+      }
+      // 2) 최신 현황 받기 — 받는 동안 내 저장이 끝났다면(낡은 응답) 한 번 더 받는다
+      let checks = {};
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const seqBefore = syncState.writeSeq;
+        checks = await syncGetChecks();
+        if (syncState.writeSeq === seqBefore) break;
+      }
+      const changed = applyServerChecks(checks);
+      if (!hasSeededSync()) markSeededSync();
+      syncState.lastAt = Date.now();
+      syncState.error = '';
+      syncState.pulling = false;
+      setSyncRefreshBusy(false);
+      setSyncStatus(syncPending.size ? 'saving' : 'ok');
+      if (changed) refreshAfterSync();
+      if (opts.toast) showToast('최신 현황을 불러왔어요');
+      if (syncPending.size && !syncState.inflight) {
+        clearTimeout(syncState.flushTimer);
+        syncState.flushTimer = setTimeout(() => { syncState.flushTimer = null; flushSync(); }, 50);
+      }
+      return true;
+    } catch (err) {
+      syncState.pulling = false;
+      setSyncRefreshBusy(false);
+      syncState.error = String((err && err.message) || err);
+      setSyncStatus('offline');
+      if (opts.toast) showToast('새로고침 실패 — 이 기기에 저장된 내용으로 보여요');
+      return false;
+    }
+  }
+
+  function setSyncRefreshBusy(busy) {
+    ['btnSyncRefresh', 'btnDashSyncRefresh'].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !!busy; });
+  }
+
+  const syncRelTime = ts => {
+    if (!ts) return '방금';
+    const diff = Math.max(0, Date.now() - ts);
+    if (diff < 45000) return '방금';
+    const min = Math.floor(diff / 60000);
+    if (min < 60) return `${min}분 전`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `${hr}시간 전`;
+    return `${Math.floor(hr / 24)}일 전`;
+  };
+
+  function syncStatusText() {
+    const st = syncState.status;
+    if (st === 'saving') return '저장 중…';
+    if (st === 'connecting') return '연결 중…';
+    if (st === 'offline') return syncPending.size ? `오프라인(로컬 저장) · 저장 대기 ${syncPending.size}건` : '오프라인(로컬 저장)';
+    return `실시간 연결됨 · ${syncRelTime(syncState.lastAt)} 갱신`;
+  }
+
+  function renderSyncBar() {
+    const bar = document.getElementById('syncBar');
+    if (!bar) return;
+    bar.classList.toggle('hidden', !syncOn);
+    if (!syncOn) return;
+    bar.classList.remove('ok', 'saving', 'connecting', 'offline');
+    bar.classList.add(syncState.status === 'off' ? 'connecting' : syncState.status);
+    document.getElementById('syncText').textContent = syncStatusText();
+    renderSyncSetup();
+  }
+
+  // 관리자 모드 대시보드의 '실시간 시트 연결 설정' 안내 (일반 조장 링크에는 보이지 않음)
+  function renderSyncSetup() {
+    const box = document.getElementById('syncSetupBox');
+    if (!box) return;
+    box.classList.toggle('hidden', !isAdmin);
+    if (!isAdmin) return;
+    const st = document.getElementById('syncSetupStatus');
+    const inp = document.getElementById('syncUrlInput');
+    let stored = '';
+    try { stored = localStorage.getItem(SYNC_URL_KEY) || ''; } catch (_) {}
+    if (inp && document.activeElement !== inp) inp.value = stored;
+    if (!st) return;
+    if (syncOn && stored) st.textContent = `이 기기는 실시간 시트에 연결됨 — ${syncStatusText()}\n저장된 주소: ${stored}`;
+    else if (syncOn) st.textContent = `실시간 시트에 연결됨 — ${syncStatusText()} (앱에 내장된 주소 사용 중)`;
+    else st.textContent = '아직 연결되지 않았어요. 배포한 Apps Script 웹 앱 주소(https://script.google.com/…/exec)를 붙여넣고 저장을 누르면 이 기기에 바로 연결됩니다.';
+  }
+
+  function setSyncStatus(st) {
+    if (!syncOn) return;
+    syncState.status = st;
+    renderSyncBar();
+  }
+
+  function syncStartAutoRefresh() {
+    if (syncState.pullTimer) return;
+    // 열려 있는 동안 45초마다 조용히 최신 현황을 받아온다(내 저장이 진행 중이면 쉰다)
+    syncState.pullTimer = setInterval(() => {
+      if (!syncOn || document.visibilityState !== 'visible' || syncState.pulling || syncState.inflight || syncPending.size) return;
+      syncPull({});
+    }, 45000);
+    // '방금 갱신' 같은 상대 시각 표시를 주기적으로 새로 그린다
+    setInterval(() => { if (syncOn && document.visibilityState === 'visible') renderSyncBar(); }, 20000);
+  }
+
+  document.getElementById('btnSyncRefresh').addEventListener('click', () => { if (syncOn) syncPull({ manual: true, toast: true }); });
+  document.getElementById('btnDashSyncRefresh').addEventListener('click', () => { if (syncOn) syncPull({ manual: true, toast: true }); });
+  document.getElementById('btnSyncUrlSave').addEventListener('click', () => {
+    const inp = document.getElementById('syncUrlInput');
+    const url = syncNormalizeUrl(inp ? inp.value : '');
+    if (!url) { showToast('https:// 로 시작하는 웹 앱 주소를 넣어 주세요'); return; }
+    try { localStorage.setItem(SYNC_URL_KEY, url); localStorage.removeItem(SYNC_SEEDED_KEY); } catch (_) {}
+    if (!syncOn) { syncOn = true; loadSyncQueue(); }
+    syncUrl = url;
+    syncState.status = 'connecting';
+    renderSyncBar();
+    syncPull({ manual: true, toast: true });
+  });
+  document.getElementById('btnSyncUrlClear').addEventListener('click', () => {
+    try { localStorage.removeItem(SYNC_URL_KEY); localStorage.removeItem(SYNC_SEEDED_KEY); } catch (_) {}
+    syncUrl = syncNormalizeUrl(DEFAULT_SYNC_URL);
+    syncOn = !!syncUrl;
+    if (!syncOn) {
+      syncPending.clear(); saveSyncQueue();
+      clearTimeout(syncState.flushTimer); clearTimeout(syncState.retryTimer);
+      syncState.flushTimer = null; syncState.retryTimer = null;
+      syncState.status = 'off';
+    }
+    renderSyncBar();
+    showToast(syncOn ? '이 기기의 연결 설정을 지웠어요 (기본 주소 사용)' : '실시간 연결을 해제했어요 (이 기기에만 저장)');
+    refreshAfterSync();
+  });
+
+  function syncInit() {
+    if (!syncOn) return;
+    loadSyncQueue();
+    renderSyncBar();
+    document.getElementById('bottomHint').textContent = '체크 내역은 실시간으로 공유 시트에 자동 저장됩니다. 이름은 이 기기에만 저장돼요. (백업은 CSV 저장)';
+    syncPull({});
+    if (syncPending.size) {
+      clearTimeout(syncState.flushTimer);
+      syncState.flushTimer = setTimeout(() => { syncState.flushTimer = null; flushSync(); }, 1500);
+    }
+    syncStartAutoRefresh();
+    window.addEventListener('online', () => {
+      if (!syncOn) return;
+      syncPull({});
+      if (syncPending.size && !syncState.inflight) flushSync();
+    });
+    window.addEventListener('offline', () => { if (syncOn) setSyncStatus('offline'); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && syncOn && !syncState.pulling && !syncState.inflight && !syncPending.size && Date.now() - syncState.lastAt > 20000) {
+        syncPull({});
+      }
+    });
+  }
+
   renderAll();
+  syncInit();
 })();
 </script>
 </body>
