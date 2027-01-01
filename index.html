@@ -87,6 +87,21 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .hero-bar-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.22); overflow: hidden; }
 .hero-bar-fill { height: 100%; border-radius: 999px; background: #FFFFFF; width: 0%; transition: width 200ms ease-out; }
 .hero-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: rgba(255,255,255,0.76); }
+.hero.holy { background: radial-gradient(circle at 85% 15%, rgba(251, 143, 164, 0.34), transparent 55%), linear-gradient(135deg, #3B1622 0%, #5A2130 60%, #2B1018 100%); }
+.hero.holy .hero-bar-track { display: none; }
+.hero.holy .hero-figure { font-size: 42px; letter-spacing: 0.01em; }
+.hero.holy .hero-badge { background: rgba(255,255,255,0.22); }
+
+.topbar-right { display: flex; align-items: center; gap: 6px; }
+.admin-pill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.admin-bar { background: var(--card); border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.admin-bar-top { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--quiet); min-width: 0; }
+.admin-bar-top .admin-pill { background: var(--green); color: #FFFFFF; flex-shrink: 0; }
+@media (prefers-color-scheme: dark) { .admin-bar-top .admin-pill { color: #0B1912; } }
+#adminNow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.admin-sw-btn { min-height: 44px; border-radius: 12px; background: var(--fill); color: var(--quiet); font-size: 13.5px; font-weight: 700; padding: 0 8px; }
+.admin-sw-btn.active { background: var(--key); color: var(--on-key); }
 
 .tabs { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-radius: 16px; padding: 4px; gap: 2px; }
 .tab-btn { min-height: 44px; border-radius: 12px; font-size: 12.5px; font-weight: 600; color: var(--quiet); display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
@@ -137,6 +152,8 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .matrix-wrap { overflow-x: auto; min-width: 0; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
 .matrix { border-collapse: separate; border-spacing: 3px; width: max-content; }
 .matrix th { font-size: 11px; font-weight: 600; color: var(--quiet); padding: 4px 2px; text-align: center; min-width: 28px; }
+.matrix th.sun { color: var(--sun); }
+.matrix th .th-rest { display: block; font-size: 8.5px; font-weight: 800; line-height: 1.15; letter-spacing: -0.04em; }
 .matrix th.sticky-col, .matrix td.sticky-col { position: sticky; left: 0; z-index: 2; background: var(--card); text-align: left; padding-right: 8px; min-width: 96px; max-width: 110px; }
 .matrix td.sticky-col .st-name { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
 .matrix td.sticky-col .st-code { font-size: 10.5px; color: var(--quiet); display: block; }
@@ -144,6 +161,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .mx-cell.on { background: var(--green); color: #FFFFFF; }
 @media (prefers-color-scheme: dark) { .mx-cell.on { color: #0B1912; } }
 .mx-cell .ico { width: 13px; height: 13px; }
+.mx-cell.rest { background: var(--sun-soft); color: var(--sun); font-size: 8px; font-weight: 800; letter-spacing: -0.05em; }
 .matrix th.sum-col, .matrix td.sum-col { padding-left: 8px; font-size: 12px; font-weight: 600; color: var(--quiet); text-align: right; white-space: nowrap; }
 
 .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -174,6 +192,17 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .ep-tile.current .ep-sub { color: var(--on-key); opacity: 0.78; }
 .ep-tile.checked { background: var(--green); color: #FFFFFF; }
 @media (prefers-color-scheme: dark) { .ep-tile.checked { color: #0B1912; } }
+.ep-tile .ep-sub.rest { font-weight: 800; }
+.ep-tile.rest { cursor: default; }
+.ep-tile.rest:active { transform: none; }
+.rest-box { background: var(--sun-soft); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.rest-title { font-size: 17px; font-weight: 800; color: var(--sun); letter-spacing: -0.01em; }
+.rest-text { margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.45; }
+.rest-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.rest-btn { min-height: 38px; padding: 0 12px; border-radius: 10px; background: var(--card); color: var(--text); font-size: 12.5px; font-weight: 700; }
+.member-row.rest { cursor: default; }
+.member-row.rest:active { background: transparent; transform: none; }
+.rest-mark { width: 28px; height: 24px; border-radius: 8px; background: var(--sun-soft); color: var(--sun); font-size: 9px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; letter-spacing: -0.04em; }
 
 .inline-confirm { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--fill); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
 .inline-confirm-btns { display: flex; gap: 6px; }
@@ -256,6 +285,8 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .sched-row.sun .sr-ep, .sched-row.sun .sr-date, .sched-row.sun .sr-text { color: var(--sun); }
 .sr-text { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
 .sr-count { font-size: 11.5px; color: var(--quiet); white-space: nowrap; }
+.sr-count.rest { font-size: 11px; font-weight: 800; color: var(--sun); background: rgba(217, 68, 95, 0.16); border-radius: 999px; padding: 2px 8px; align-self: center; }
+.sched-row.current .sr-count.rest { color: var(--on-key); background: transparent; }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -266,10 +297,24 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       <h1 id="appTitle">1조 성경통독 인증</h1>
       <p id="appSub">BBF 4기 · 40401 (21명 · 1~151회차)</p>
     </div>
-    <button class="icon-btn" id="btnCopyTop" type="button" aria-label="카톡 현황 복사">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-    </button>
+    <div class="topbar-right">
+      <span class="admin-pill hidden" id="adminTopBadge">관리자</span>
+      <button class="icon-btn" id="btnCopyTop" type="button" aria-label="카톡 현황 복사">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      </button>
+    </div>
   </header>
+
+  <section class="admin-bar hidden" id="adminBar">
+    <div class="admin-bar-top">
+      <span class="admin-pill">관리자</span>
+      <span id="adminNow">6조 조장 4040600 · 지금 보기: 6조 조장 화면</span>
+    </div>
+    <div class="admin-switch">
+      <button class="admin-sw-btn" type="button" id="btnAdminOwn">내 조 체크 (6조)</button>
+      <button class="admin-sw-btn" type="button" id="btnAdminDash">파트장 대시보드</button>
+    </div>
+  </section>
 
   <div class="group-strip-card">
     <span class="group-strip-label">조 선택</span>
@@ -317,7 +362,9 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
     <div class="sched-badge" id="epSchedBadge"></div>
 
-    <div class="toolbar">
+    <div class="rest-box hidden" id="epRestBox"></div>
+
+    <div class="toolbar" id="roundToolbar">
       <div class="chips">
         <button class="chip active" type="button" data-filter="all" id="chipAll">전체</button>
         <button class="chip" type="button" data-filter="todo">미인증</button>
@@ -334,7 +381,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       </div>
     </div>
 
-    <div class="search-wrap">
+    <div class="search-wrap" id="roundSearch">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input class="search-input" id="searchInput" type="search" placeholder="이름 또는 뒷자리(예: 05) 검색">
     </div>
@@ -353,7 +400,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     <div class="toolbar">
       <div class="chips" id="matrixRangeChips"></div>
     </div>
-    <p class="hint-note">표가 넓으면 오른쪽으로 밀어서 보세요. 칸을 눌러 바로 체크할 수 있어요.</p>
+    <p class="hint-note">표가 넓으면 오른쪽으로 밀어서 보세요. 칸을 눌러 바로 체크할 수 있어요. 주일 칸은 인원수 대신 `주일`로 표시합니다.</p>
     <div class="matrix-wrap"><table class="matrix" id="matrixTable"></table></div>
   </section>
 
@@ -373,7 +420,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       <button class="chip" type="button" data-month="4">4월</button>
       <button class="chip" type="button" data-month="5">5월</button>
     </div>
-    <p class="hint-note">일차 행을 누르면 그 일자의 체크 화면으로 바로 이동합니다. 오른쪽 숫자는 우리 조 인증 인원입니다.</p>
+    <p class="hint-note">일차 행을 누르면 그 일자의 체크 화면으로 바로 이동합니다. 오른쪽 숫자는 우리 조 인증 인원이고, 주일은 인원수 대신 `주일`로 표시됩니다.</p>
     <div class="sched-list" id="schedList"></div>
   </section>
 
@@ -444,6 +491,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       <div class="card-title">조별 데이터 합치기</div>
       <p class="hint-note">실시간 자동 동기화는 서버/구글시트 연동 시 가능합니다. 지금은 각 기기 브라우저 저장 + JSON 파일 합치기만 지원합니다. 조장님이 <b>내 조 데이터 내보내기(JSON)</b>로 보낸 파일을 파트장님이 <b>조별 데이터 합치기(JSON)</b>로 불러오면 이 브라우저에 저장되어 총 집계에 반영됩니다.</p>
       <p class="hint-note" id="dashExportLabel">지금 선택된 조: 1조 (40401)</p>
+      <p class="hint-note hidden" id="dashAdminNote">관리자 모드(6조 조장 4040600)예요. 위의 보기 전환 버튼으로 6조 조장 화면과 파트장 대시보드를 오가고, 1~11조 조장이 보낸 파일을 모두 합칠 수 있습니다.</p>
       <div class="action-row">
         <button class="btn btn-fill" type="button" id="btnExportGroupJson">내 조 데이터 내보내기(JSON)</button>
         <button class="btn btn-key" type="button" id="btnImportGroupJson">조별 데이터 합치기(JSON)</button>
@@ -701,13 +749,23 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   const dateLong = ep => { const s = sched(ep); const [mo, da] = s.d.split('/'); return `${mo}월 ${da}일(${s.w})`; };
   const readingDaysUpTo = ep => { let n = 0; for (let e = 1; e <= ep; e++) if (!isHoly(e)) n++; return n; };
   const readingEpAtOrBefore = ep => { let e = Math.min(TOTAL_EP, Math.max(1, ep)); while (e > 1 && isHoly(e)) e--; return e; };
+  const nextReadingEp = ep => { for (let e = ep + 1; e <= TOTAL_EP; e++) if (!isHoly(e)) return e; return 0; };
+  const prevReadingEp = ep => { for (let e = ep - 1; e >= 1; e--) if (!isHoly(e)) return e; return 0; };
 
   const urlParams = new URLSearchParams(location.search);
   const qpGroupRaw = (urlParams.get('g') || '').trim();
   const qpGroup = parseInt(qpGroupRaw, 10);
   const qpView = (urlParams.get('view') || '').trim().toLowerCase();
   const startInDash = qpView === 'dashboard' || qpGroupRaw.toLowerCase() === 'all';
-  let activeGroup = (qpGroup >= 1 && qpGroup <= TOTAL_GROUPS) ? qpGroup : Math.min(TOTAL_GROUPS, Math.max(1, parseInt(localStorage.getItem('last_group') || '1', 10) || 1));
+  // 관리자 모드: ?admin=1 또는 ?role=admin (해제는 ?admin=0) · 6조 조장 4040600
+  const ADMIN_GROUP = 6, ADMIN_CODE = '4040600';
+  const qpAdmin = (urlParams.get('admin') || '').trim().toLowerCase();
+  const qpRole = (urlParams.get('role') || '').trim().toLowerCase();
+  const adminOff = qpAdmin === '0' || qpAdmin === 'false' || qpAdmin === 'off' || qpRole === 'member' || qpRole === 'user';
+  const isAdmin = !adminOff && (qpAdmin === '1' || qpAdmin === 'true' || qpAdmin === 'on' || qpRole === 'admin');
+  const hasUrlGroup = qpGroup >= 1 && qpGroup <= TOTAL_GROUPS;
+  let activeGroup = hasUrlGroup ? qpGroup : (isAdmin ? ADMIN_GROUP : Math.min(TOTAL_GROUPS, Math.max(1, parseInt(localStorage.getItem('last_group') || '1', 10) || 1)));
+  if (isAdmin && !hasUrlGroup) { try { localStorage.setItem('last_group', String(ADMIN_GROUP)); } catch (_) {} }
   let MEMBERS = buildMembers(activeGroup);
   let activeTab = startInDash ? 'dashboard' : 'round', activeEp = 1, activeFilter = 'all', searchQuery = '', sortMode = 'code';
 
@@ -750,9 +808,21 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   }
 
   function renderHero() {
-    const done = epDone(activeEp), pct = Math.round(done / MEMBERS.length * 100);
     const total = totalDone(), max = MEMBERS.length * TOTAL_EP;
     const tpct = (total / max * 100).toFixed(1).replace(/\.0$/, '');
+    const heroBox = document.getElementById('heroBox');
+    if (isHoly(activeEp)) {
+      heroBox.classList.add('holy');
+      document.getElementById('heroCount').innerHTML = `주일`;
+      document.getElementById('heroSub').textContent = `${activeEp}일차 · ${dateLong(activeEp)} · 주일이라 인원수를 세지 않아요`;
+      document.getElementById('heroPct').textContent = `주일`;
+      document.getElementById('heroBar').style.width = '0%';
+      document.getElementById('heroTotal').textContent = `전체 누적 ${total.toLocaleString()} / ${max.toLocaleString()}건 (${tpct}%)`;
+      document.getElementById('heroRemain').textContent = `주일 · 체크하지 않아요`;
+      return;
+    }
+    heroBox.classList.remove('holy');
+    const done = epDone(activeEp), pct = Math.round(done / MEMBERS.length * 100);
     document.getElementById('heroCount').innerHTML = `${done}<span class="unit">/ ${MEMBERS.length}명</span>`;
     document.getElementById('heroSub').textContent = `${activeEp}회차 인증 완료`;
     document.getElementById('heroPct').textContent = `${pct}%`;
@@ -765,11 +835,12 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     const el = document.getElementById('epSchedBadge'); if (!el) return;
     const info = sched(activeEp), holy = !!info.s;
     el.className = `sched-badge${holy ? ' sun' : ''}`;
-    el.innerHTML = `<div class="sb-top"><span class="sb-date">${dateLong(activeEp)}</span>${holy ? '<span class="sb-holy">주일</span>' : ''}${activeEp === getTodayEp() ? '<span class="sb-today">오늘</span>' : ''}<span class="sb-day">${activeEp}일차</span></div><div class="sb-text">${holy ? '주일 · 본문 없음' : esc(info.t)}</div>`;
+    el.innerHTML = `<div class="sb-top"><span class="sb-date">${dateLong(activeEp)}</span>${holy ? '<span class="sb-holy">주일</span>' : ''}${activeEp === getTodayEp() ? '<span class="sb-today">오늘</span>' : ''}<span class="sb-day">${activeEp}일차</span></div><div class="sb-text">${holy ? '주일 · 쉬는 날 (인원수 없음)' : esc(info.t)}</div>`;
   }
 
   function renderRound() {
     document.getElementById('epLabel').textContent = `${activeEp}회차`;
+    const holy = isHoly(activeEp);
     const chipAllEl = document.getElementById('chipAll');
     if (chipAllEl) chipAllEl.textContent = `전체 ${MEMBERS.length}`;
     renderSchedBadge();
@@ -777,6 +848,35 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     document.getElementById('epNext').disabled = activeEp >= TOTAL_EP;
     document.getElementById('epPrev').style.opacity = activeEp <= 1 ? '0.35' : '1';
     document.getElementById('epNext').style.opacity = activeEp >= TOTAL_EP ? '0.35' : '1';
+    document.getElementById('roundToolbar').classList.toggle('hidden', holy);
+    document.getElementById('roundSearch').classList.toggle('hidden', holy);
+    const restBox = document.getElementById('epRestBox');
+    restBox.classList.toggle('hidden', !holy);
+    const el = document.getElementById('memberList');
+    if (holy) {
+      const restDone = epDone(activeEp);
+      const nextEp = nextReadingEp(activeEp), prevEp = prevReadingEp(activeEp);
+      restBox.innerHTML = `<div class="rest-title">주일 · 쉬는 날</div>
+        <p class="rest-text">${activeEp}일차(${dateLong(activeEp)})는 주일이에요. 이 날은 인원수를 세지 않고 체크하지 않아요.</p>
+        <div class="rest-actions">
+          ${nextEp ? `<button class="rest-btn" type="button" data-jump-ep="${nextEp}">다음 읽기일 ${nextEp}일차 보기</button>` : ''}
+          ${prevEp ? `<button class="rest-btn" type="button" data-jump-ep="${prevEp}">이전 읽기일 ${prevEp}일차 보기</button>` : ''}
+          ${restDone ? `<button class="rest-btn" type="button" id="btnClearRest">주일에 남은 체크 ${restDone}건 지우기</button>` : ''}
+        </div>`;
+      el.innerHTML = MEMBERS.map(m => {
+        const nm = getName(m);
+        return `<div class="member-row rest">
+          <span class="rest-mark">주일</span>
+          <div class="m-info"><div class="m-line1">
+            <span class="m-code">${m.code}</span>
+            <span class="m-name ${nm?'':'empty'}">${esc(nm||'이름 미입력')}</span>
+            ${m.role?`<span class="m-role">${m.role}${(isAdmin && m.code===ADMIN_CODE)?' · 관리자':''}</span>`:''}
+          </div></div>
+          <span class="m-count">${memberDone(m.code)}/${TOTAL_EP}</span>
+        </div>`;
+      }).join('');
+      return;
+    }
     document.getElementById('btnToggleAll').textContent = epDone(activeEp) === MEMBERS.length ? '전체 해제' : '전체 체크';
     const q = searchQuery.trim().toLowerCase();
     const list = MEMBERS.filter(m => {
@@ -785,7 +885,6 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       if (activeFilter === 'done' && !ch) return false;
       return !q || getName(m).toLowerCase().includes(q) || m.code.includes(q) || m.shortNo.includes(q);
     });
-    const el = document.getElementById('memberList');
     if (!list.length) { el.innerHTML = `<div class="empty-msg">${activeFilter==='todo'?'모든 조원이 인증을 마쳤어요!':'해당하는 조원이 없어요.'}</div>`; return; }
     el.innerHTML = list.map(m => {
       const ch = isChecked(m.code, activeEp), nm = getName(m);
@@ -794,7 +893,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
         <div class="m-info"><div class="m-line1">
           <span class="m-code">${m.code}</span>
           <span class="m-name ${nm?'':'empty'}">${esc(nm||'이름 미입력')}</span>
-          ${m.role?`<span class="m-role">${m.role}</span>`:''}
+          ${m.role?`<span class="m-role">${m.role}${(isAdmin && m.code===ADMIN_CODE)?' · 관리자':''}</span>`:''}
         </div></div>
         <span class="m-count">${memberDone(m.code)}/${TOTAL_EP}</span>
         <button class="m-edit-btn" type="button" data-edit="${m.code}" aria-label="이름 수정">${PENCIL_SVG}</button>
@@ -812,7 +911,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       return `<button class="stat-row" type="button" data-open-member="${m.code}">
         <div class="stat-main">
           <div class="stat-top">
-            <div class="m-line1"><span class="m-code">${m.code}</span><span class="m-name ${nm?'':'empty'}">${esc(nm||'이름 미입력')}</span>${m.role?`<span class="m-role">${m.role}</span>`:''}</div>
+            <div class="m-line1"><span class="m-code">${m.code}</span><span class="m-name ${nm?'':'empty'}">${esc(nm||'이름 미입력')}</span>${m.role?`<span class="m-role">${m.role}${(isAdmin && m.code===ADMIN_CODE)?' · 관리자':''}</span>`:''}</div>
             <span class="stat-right">${c}<span>/${TOTAL_EP} (${pct}%)</span></span>
           </div>
           <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
@@ -825,10 +924,11 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     document.querySelectorAll('#matrixRangeChips .chip').forEach(b => b.classList.toggle('active', Number(b.dataset.range)===matrixRangeIdx));
     const [s, e] = RANGES[matrixRangeIdx];
     const eps = Array.from({length: e-s+1}, (_,i) => s+i);
-    let h = '<thead><tr><th class="sticky-col">조원</th>' + eps.map(ep => `<th>${ep}</th>`).join('') + '<th class="sum-col">누적</th></tr></thead><tbody>';
+    let h = '<thead><tr><th class="sticky-col">조원</th>' + eps.map(ep => isHoly(ep) ? `<th class="sun">${ep}<span class="th-rest">주일</span></th>` : `<th>${ep}</th>`).join('') + '<th class="sum-col">누적</th></tr></thead><tbody>';
     for (const m of MEMBERS) {
       h += `<tr><td class="sticky-col"><span class="st-name">${esc(getName(m)||`조원 ${m.shortNo}`)}</span><span class="st-code">${m.code}</span></td>`;
       h += eps.map(ep => {
+        if (isHoly(ep)) return `<td><span class="mx-cell rest" aria-label="${ep}회차 주일">주일</span></td>`;
         const on = isChecked(m.code, ep);
         return `<td><button class="mx-cell ${on?'on':''}" type="button" data-mx="${m.code}:${ep}">${CHECK_SVG}</button></td>`;
       }).join('');
@@ -850,10 +950,26 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
   }
 
+  function renderAdminBar() {
+    const bar = document.getElementById('adminBar');
+    if (!bar) return;
+    bar.classList.toggle('hidden', !isAdmin);
+    document.getElementById('adminTopBadge').classList.toggle('hidden', !isAdmin);
+    if (!isAdmin) return;
+    const dash = activeTab === 'dashboard';
+    document.getElementById('btnAdminOwn').classList.toggle('active', !dash && activeGroup === ADMIN_GROUP);
+    document.getElementById('btnAdminDash').classList.toggle('active', dash);
+    const tabName = { round: '회차별', member: '조원별', matrix: '전체표', schedule: '진도표' }[activeTab] || '';
+    document.getElementById('adminNow').textContent = dash
+      ? '6조 조장 4040600 · 지금 보기: 파트장 대시보드 (1~11조 전체)'
+      : `6조 조장 4040600 · 지금 보기: ${activeGroup}조 ${tabName}`;
+  }
+
   function renderAll() {
     const isDash = activeTab === 'dashboard';
     const isSched = activeTab === 'schedule';
     const hideTop = isDash || isSched;
+    renderAdminBar();
     renderGroupStrip();
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===activeTab));
     document.getElementById('heroBox').classList.toggle('hidden', hideTop);
@@ -883,12 +999,21 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       if (info.s) cls.push('sun');
       if (ep === activeEp) cls.push('current');
       if (ep === today) cls.push('today');
-      h += `<button class="${cls.join(' ')}" type="button" data-sched-ep="${ep}"><span class="sr-ep">${ep}일차</span><span class="sr-date">${info.d} (${info.w})</span><span class="sr-text">${info.s ? '주일' : esc(info.t)}</span><span class="sr-count">${epDone(ep)}/${MEMBERS.length}</span></button>`;
+      const countHtml = info.s ? '<span class="sr-count rest">주일</span>' : `<span class="sr-count">${epDone(ep)}/${MEMBERS.length}</span>`;
+      h += `<button class="${cls.join(' ')}" type="button" data-sched-ep="${ep}"><span class="sr-ep">${ep}일차</span><span class="sr-date">${info.d} (${info.w})</span><span class="sr-text">${info.s ? '주일 · 쉬는 날' : esc(info.t)}</span>${countHtml}</button>`;
     }
     document.getElementById('schedList').innerHTML = h || '<div class="empty-msg">해당하는 일차가 없어요.</div>';
   }
 
   function openCopySheet() {
+    if (isHoly(activeEp)) {
+      document.getElementById('scTitle').textContent = `${activeGroup}조 · ${activeEp}회차 주일`;
+      document.getElementById('scText').value = [
+        `[BBF 4기 ${activeGroup}조(${groupPrefix(activeGroup)}) ${activeEp}일차 · 주일]`,
+        `${dateLong(activeEp)} 주일은 쉬는 날입니다. 인원수 없음.`
+      ].join('\n');
+      openSheet('sheetCopy'); return;
+    }
     const done = [], todo = [];
     for (const m of MEMBERS) (isChecked(m.code,activeEp)?done:todo).push(`${m.shortNo} ${displayName(m)}`);
     document.getElementById('scTitle').textContent = `${activeGroup}조 · ${activeEp}회차 현황`;
@@ -906,8 +1031,12 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     const [s, e] = RANGES[epRangeIdx];
     let h = '';
     for (let ep=s; ep<=e; ep++) {
-      const d = epDone(ep), info = sched(ep);
-      h += `<button class="ep-tile with-date ${ep===activeEp?'current':(d===MEMBERS.length?'done':'')} ${info.s?'sun':''}" type="button" data-pick-ep="${ep}"><span>${ep}</span><span class="ep-sub">${info.d}</span><span class="ep-sub">${d}/${MEMBERS.length}</span></button>`;
+      const d = epDone(ep), info = sched(ep), holy = !!info.s;
+      const cls = ['ep-tile', 'with-date'];
+      if (ep === activeEp) cls.push('current');
+      else if (!holy && d === MEMBERS.length) cls.push('done');
+      if (holy) cls.push('sun');
+      h += `<button class="${cls.join(' ')}" type="button" data-pick-ep="${ep}"><span>${ep}</span><span class="ep-sub">${info.d}</span><span class="ep-sub${holy?' rest':''}">${holy ? '주일' : `${d}/${MEMBERS.length}`}</span></button>`;
     }
     document.getElementById('epGrid').innerHTML = h;
   }
@@ -928,7 +1057,10 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     document.querySelectorAll('#smRangeChips .chip').forEach(b => b.classList.toggle('active', b.dataset.sr===smRange));
     const [s, e] = smRange==='all' ? [1, TOTAL_EP] : RANGES[Number(smRange)];
     let h = '';
-    for (let ep=s; ep<=e; ep++) h += `<button class="ep-tile ${isChecked(m.code,ep)?'checked':''}" type="button" data-sm-ep="${ep}"><span>${ep}</span></button>`;
+    for (let ep=s; ep<=e; ep++) {
+      if (isHoly(ep)) h += `<button class="ep-tile with-date sun rest" type="button" data-rest-ep="${ep}" aria-label="${ep}회차 주일"><span>${ep}</span><span class="ep-sub">주일</span></button>`;
+      else h += `<button class="ep-tile ${isChecked(m.code,ep)?'checked':''}" type="button" data-sm-ep="${ep}"><span>${ep}</span></button>`;
+    }
     document.getElementById('smGrid').innerHTML = h;
   }
 
@@ -1006,6 +1138,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   });
   document.querySelectorAll('#smRangeChips .chip').forEach(b => b.addEventListener('click', () => { smRange = b.dataset.sr; renderMemberSheet(); }));
   document.getElementById('smGrid').addEventListener('click', e => {
+    const rt = e.target.closest('[data-rest-ep]'); if (rt) { showToast('주일은 체크하지 않아요'); return; }
     const t = e.target.closest('[data-sm-ep]'); if (!t || !smCode) return;
     const ep = Number(t.dataset.smEp), next = !isChecked(smCode, ep);
     setChecked(smCode, ep, next); t.classList.toggle('checked', next);
@@ -1027,6 +1160,19 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     setChecked(code, ep, next); cell.classList.toggle('on', next);
     const tr = cell.closest('tr'); if (tr) tr.querySelector('.sum-col').textContent = String(memberDone(code));
     renderHero(); updateCsvLink();
+  });
+  document.getElementById('epRestBox').addEventListener('click', e => {
+    const clearBtn = e.target.closest('#btnClearRest');
+    if (clearBtn) {
+      for (const m of MEMBERS) setChecked(m.code, activeEp, false);
+      showToast('주일에 남아 있던 체크를 지웠어요');
+      renderAll(); return;
+    }
+    const b = e.target.closest('[data-jump-ep]'); if (!b) return;
+    activeEp = Number(b.dataset.jumpEp);
+    activeFilter = 'all';
+    document.querySelectorAll('#panelRound [data-filter]').forEach(x => x.classList.toggle('active', x.dataset.filter === 'all'));
+    renderAll();
   });
   document.getElementById('btnCopyStatus').addEventListener('click', openCopySheet);
   document.getElementById('btnCopyTop').addEventListener('click', openCopySheet);
@@ -1101,6 +1247,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     }
     document.getElementById('dashBaseTag').textContent = `기준 ${baseEp}일차 · ${baseInfo.d}(${baseInfo.w})${baseHoly ? ' 주일' : ''}`;
     document.getElementById('dashExportLabel').textContent = `지금 선택된 조: ${activeGroup}조 (${groupPrefix(activeGroup)})`;
+    document.getElementById('dashAdminNote').classList.toggle('hidden', !isAdmin);
 
     const rows = computeDashRows(baseEp);
 
@@ -1135,7 +1282,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
           <span class="dg-nums">완료 <b>${done}</b> · 미완료 <b>${todo}</b> · ${pct}%</span>
         </div>
         <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-        <div class="dg-meta"><span>기준 ${baseEp}일차 완료율</span><span class="late-badge ${late >= 1 ? 'warn' : 'ok'}">밀린 인원 ${late}명</span></div>
+        <div class="dg-meta"><span>${baseHoly ? `주일 기준 · ${baseReadEp}일차 완료율` : `기준 ${baseEp}일차 완료율`}</span><span class="late-badge ${late >= 1 ? 'warn' : 'ok'}">밀린 인원 ${late}명</span></div>
       </button>`;
     }
     document.getElementById('dashGroupList').innerHTML = gh;
@@ -1310,6 +1457,23 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     const files = Array.from(e.target.files || []);
     e.target.value = '';
     importGroupJsonFiles(files);
+  });
+
+  // 관리자 모드 보기 전환 (내 조 체크 ↔ 파트장 대시보드)
+  document.getElementById('btnAdminOwn').addEventListener('click', () => {
+    activeGroup = ADMIN_GROUP;
+    try { localStorage.setItem('last_group', String(ADMIN_GROUP)); } catch (_) {}
+    MEMBERS = buildMembers(ADMIN_GROUP);
+    smCode = null;
+    document.getElementById('confirmAllBox').classList.add('hidden');
+    activeTab = 'round';
+    renderAll();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
+  });
+  document.getElementById('btnAdminDash').addEventListener('click', () => {
+    activeTab = 'dashboard';
+    renderAll();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
   });
 
   renderAll();
