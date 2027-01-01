@@ -87,7 +87,7 @@
   const missed = (m, R) => { const a = []; for (let d = 1; d <= R; d++) if (!sched.isRest(d) && !has(m, d)) a.push(d); return a; };
   function groupStats(members, R) {
     const rd = sched.readingCount(R);
-    const s = { initial: members.length, active: 0, unknown: 0, dropped: 0, target: 0, done_ref: 0, cum: 0, cum_all: 0, behind: 0, rd };
+    const s = { initial: members.length, active: 0, unknown: 0, dropped: 0, target: 0, done_ref: 0, cum: 0, cum_all: 0, behind: 0, behind3: 0, rd };
     for (const m of members) {
       const o = ones(m, R);
       s.cum_all += o;
@@ -97,11 +97,12 @@
       s.cum += o;
       if (has(m, R)) s.done_ref++;
       if (o < rd) s.behind++;
+      if (o <= rd - 3) s.behind3++;
     }
     return s;
   }
   function addStats(a, b) {
-    for (const k of ['initial', 'active', 'unknown', 'dropped', 'target', 'done_ref', 'cum', 'cum_all', 'behind']) a[k] = (a[k] || 0) + (b[k] || 0);
+    for (const k of ['initial', 'active', 'unknown', 'dropped', 'target', 'done_ref', 'cum', 'cum_all', 'behind', 'behind3']) a[k] = (a[k] || 0) + (b[k] || 0);
     a.rd = b.rd;
     return a;
   }
@@ -176,7 +177,9 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   };
   TK.csv = rows => rows.map(r => r.map(v => {
-    const s = String(v == null ? '' : v);
+    let s = String(v == null ? '' : v);
+    // 엑셀이 수식으로 실행하지 않도록 =,+,-,@ 로 시작하는 글자는 앞에 ' 를 붙인다(숫자는 그대로)
+    if (/^[=+\-@]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }).join(',')).join('\r\n');
 

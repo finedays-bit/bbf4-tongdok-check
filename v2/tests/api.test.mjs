@@ -106,18 +106,37 @@ const PW = {};
   ok(sql(`select count(*) from app.accounts where pw_hash !~ '^\\$2a\\$';`) === '0', '비밀번호는 모두 해시로 저장');
 }
 
-const L1 = await login('p04g01', PW.p04g01);
-const L2 = await login('p04g02', PW.p04g02);
-const P4 = await login('p04', PW.p04);
-const P5 = await login('p05', PW.p05);
-const EX = await login('exec01', PW.exec01);
+section('임시 비밀번호 상태');
+{
+  const t = await login('p04g01', PW.p04g01);
+  let r = await rpc('tk_me', { p_token: t });
+  ok(r.status === 200 && r.body.me.must_change === true && r.body.cohort === null && r.body.parts.length === 0, '내 정보만 보이고 기수·파트 정보는 없음', r.body);
+  r = await rpc('tk_get_group', { p_token: t, p_part_no: 4, p_group_no: 1 });
+  ok(r.status === 403, '비밀번호를 바꾸기 전에는 조회 불가', r.status);
+  r = await rpc('tk_set_checks', { p_token: t, p_items: [{ m: 1, d: 1, v: true }] });
+  ok(r.status === 403, '비밀번호를 바꾸기 전에는 체크 불가', r.status);
+  await rpc('tk_logout', { p_token: t });
+}
+// 임시 비밀번호로 로그인해 새 비밀번호를 정한 뒤의 토큰을 돌려준다
+async function activate(id) {
+  const t = await login(id, PW[id]);
+  const np = 'Init-' + id + '-pw1';
+  const r = await rpc('tk_change_password', { p_token: t, p_old: PW[id], p_new: np });
+  if (r.status !== 200) throw new Error('activate failed: ' + id);
+  PW[id] = np;
+  return t;
+}
+const L1 = await activate('p04g01');
+const L2 = await activate('p04g02');
+const P4 = await activate('p04');
+const P5 = await activate('p05');
+const EX = await activate('exec01');
 const mid = code => Number(sql(`select id from app.members where code = '${code}';`));
 const M1 = mid('4040101'), M2 = mid('4040201'), M5 = mid('4050101');
 
 section('조장 권한');
 {
   let r = await rpc('tk_me', { p_token: L1 });
-  ok(r.body.me.must_change === true, '첫 로그인은 비밀번호 변경 필요 표시');
   ok(r.body.parts.length === 1 && r.body.parts[0].groups.length === 1 && r.body.parts[0].groups[0].no === 1, '목록에 본인 조만 보임', r.body.parts);
   ok(r.body.cohorts.length === 0, '조장에게는 기수 목록 없음');
   r = await rpc('tk_get_group', { p_token: L1, p_part_no: 4, p_group_no: 1 });
@@ -286,10 +305,37 @@ section('전체 현황 계산');
   ok(g.done_ref === 2, '기준일 완료 2명(포기자 제외)', g.done_ref);
   ok(g.cum === 10 && g.cum_all === 12, '누적 체크: 참여자 10, 전체 12', [g.cum, g.cum_all]);
   ok(g.behind === 3, '밀린 인원 3명', g.behind);
+  ok(g.behind3 === 2, '3일 이상 밀린 인원 2명', g.behind3);
   ok(JSON.stringify(r.body.daily['4']) === JSON.stringify([3, 2, 0, 2, 1, 2]), '일자별 완료 인원', r.body.daily['4']);
   r = await rpc('tk_overview', { p_token: EX, p_cohort_id: null, p_ref_day: 3 });
   ok(r.body.ref_day === 2 && r.body.reading_days === 2, '기준일이 주일이면 직전 읽기일로', [r.body.ref_day, r.body.reading_days]);
   ok(r.body.groups.length === 3, '조 3개 집계');
+}
+
+section('입력값 방어');
+{
+  let r = await rpc('tk_set_status', { p_token: L1, p_member_id: M1, p_status: null });
+  ok(r.status === 400, '상태 값이 비면 400', r.status);
+  r = await rpc('tk_account_create', { p_token: SUPER, p_login_id: 'nullrole', p_role: null });
+  ok(r.status === 400 && !JSON.stringify(r.body).includes('$2a$'), '역할이 비면 400(해시 노출 없음)', r.body);
+  r = await rpc('tk_get_group', { p_token: L1, p_part_no: null, p_group_no: null });
+  ok(r.status === 403, '파트·조 번호가 비면 거부', r.status);
+  r = await rpc('tk_save_member', { p_token: P4, p_member: { part_no: 4, group_no: 2, name: '포기자', status: 'dropped', dropped_day: 99999 } });
+  ok(r.status === 200 && r.body.member.dd === 151, '포기 일차는 범위 안으로 보정', r.body);
+  await rpc('tk_delete_member', { p_token: EX, p_member_id: r.body.member.id });
+  r = await rpc('tk_save_member', { p_token: P4, p_member: { part_no: 4, group_no: 2, name: 'x'.repeat(41) } });
+  ok(r.status === 400, '이름 길이 제한', r.status);
+  ok(sql(`select app.auto_code('4', 100, 5, 103);`) === '410005103' && sql(`select app.auto_code('4', 4, 6, 0);`) === '4040600', '100 이상 번호도 잘리지 않음');
+  r = await rpc('tk_import_members', { p_token: EX, p_cohort_id: null, p_rows: [{ part: 5, group: 1, name: '동명' }, { part: 5, group: 1, name: '동명' }] });
+  ok(r.body.inserted === 2, '같은 조의 동명이인은 두 사람으로 등록', r.body);
+  r = await rpc('tk_import_members', { p_token: EX, p_cohort_id: null, p_rows: [{ part: 5, group: 1, name: '동명' }, { part: 5, group: 1, name: '동명' }] });
+  ok(r.body.inserted === 0 && r.body.unchanged === 2, '다시 올려도 늘어나지 않음', r.body);
+  sql(`delete from app.members where name = '동명';`);
+  r = await rpc('tk_cohort_save', { p_token: EX, p_cohort: { name: '잘못', start_date: '2027-01-01', schedule: 'x' } });
+  ok(r.status === 400, '진도표 형식 오류는 400', r.status);
+  r = await rpc('tk_cohort_save', { p_token: EX, p_cohort: { name: '정리', start_date: '2027-01-01', schedule: [{ t: 'a', s: true }, { t: 'b', s: 'x' }, { t: 'c' }] } });
+  ok(sql(`select schedule::text from app.cohorts where name = '정리';`) === '[{"s": 1, "t": "a"}, {"s": 0, "t": "b"}, {"s": 0, "t": "c"}]', '진도표 값 정리(s 는 0/1)', sql(`select schedule::text from app.cohorts where name = '정리';`));
+  sql(`delete from app.cohorts where name = '정리';`);
 }
 
 section('기존 체크 가져오기');
@@ -355,6 +401,9 @@ section('비밀번호 변경·잠금·로그아웃');
   sql(`update app.accounts set locked_until = now() - interval '1 second' where login_id = 'p04g01';`);
   r = await rpc('tk_login', { p_login_id: 'p04g01', p_password: 'new-password-1' });
   ok(r.body.ok === true, '잠금이 풀리면 로그인');
+  sql(`update app.accounts set fail_count = 10, locked_until = now() - interval '1 second' where login_id = 'p04g01';`);
+  await rpc('tk_login', { p_login_id: 'p04g01', p_password: 'bad' });
+  ok(sql(`select fail_count || ':' || (locked_until is null) from app.accounts where login_id = 'p04g01';`) === '1:true', '잠금이 지나면 실패 횟수를 처음부터 다시 셈');
   await rpc('tk_logout', { p_token: L1 });
   r = await rpc('tk_me', { p_token: L1 });
   ok(r.status === 401, '로그아웃하면 토큰 무효', r.status);

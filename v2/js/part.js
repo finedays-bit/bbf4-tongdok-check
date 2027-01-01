@@ -65,7 +65,7 @@
         tile('참여자 통독률', r.part + '%', t.cum + ' / ' + (t.target * t.rd) + '건') +
         tile('전체 대비 통독률', r.all + '%', '시작 인원 ' + t.initial + '명 기준') +
         tile('유지율', r.keep + '%', '대상 ' + t.target + ' / 시작 ' + t.initial + '명') +
-        tile('밀린 인원', t.behind + '명', '1일 이상 빠진 대상자') +
+        tile('밀린 인원', t.behind + '명', '그중 3일 이상 ' + t.behind3 + '명') +
         tile('미확인', t.unknown + '명', '포기 ' + t.dropped + '명 · 참여 ' + t.active + '명') + '</div>';
     },
     tab_dash() {
@@ -254,10 +254,10 @@
 
   // 명단 CSV 행(파트 여러 개 가능)
   TK.rosterRows = (parts, R, rd) => {
-    const rows = [['파트', '조', '고유번호', '이름', '조장', '상태', '포기 일차', '완료 일수', '읽기일 수', '통독률(%)', '빠진 일차']];
+    const rows = [['파트', '조', '고유번호', '이름', '조장', '상태', '포기 일차', '완료 일수', '읽기일 수', '통독률(%)', '빠진 일차', '체크 기록(1일차부터, 1=완료)']];
     for (const p of parts) for (const g of p.groups) for (const m of g.members) {
       const o = stats.ones(m, R);
-      rows.push([p.no, g.no, m.code, m.name, m.leader ? '조장' : '', TK.STATUS[m.status], m.dd || '', o, rd, pct(o, rd), stats.missed(m, R).join(' ')]);
+      rows.push([p.no, g.no, m.code, m.name, m.leader ? '조장' : '', TK.STATUS[m.status], m.dd || '', o, rd, pct(o, rd), stats.missed(m, R).join(' '), "'" + m.c]);
     }
     return rows;
   };

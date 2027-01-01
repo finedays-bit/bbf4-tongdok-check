@@ -160,8 +160,10 @@ language sql security definer set search_path = app, pg_temp as $$
   insert into app.logs (login_id, action, detail, ip) values (p_login, p_action, p_detail, app.client_ip());
 $$;
 
--- 토큰 → 계정. 유효하지 않으면 401
-create or replace function app.auth(p_token text) returns app.accounts
+-- 토큰 → 계정. 유효하지 않으면 401.
+-- 임시 비밀번호를 아직 바꾸지 않은 계정은 p_allow_temp 를 준 함수(내 정보·비밀번호 변경)만 쓸 수 있다
+drop function if exists app.auth(text);
+create or replace function app.auth(p_token text, p_allow_temp boolean default false) returns app.accounts
 language plpgsql security definer set search_path = app, extensions, pg_temp as $$
 declare
   s app.sessions;
@@ -179,6 +181,9 @@ begin
   if not found then
     perform app.fail(401, '사용할 수 없는 계정입니다');
   end if;
+  if a.must_change and not p_allow_temp then
+    perform app.fail(403, '먼저 새 비밀번호를 정해 주세요');
+  end if;
   if s.seen_at < now() - interval '30 minutes' then
     update app.sessions set seen_at = now(), expires_at = now() + interval '60 days'
      where token_hash = s.token_hash;
@@ -192,10 +197,10 @@ language sql immutable as $$ select a.role in ('exec', 'super') $$;
 -- 조회 가능 범위: 조장=본인 조, 파트장=담당 파트, 간부=전체
 create or replace function app.can_see(a app.accounts, p_part_no int, p_group_no int) returns boolean
 language sql immutable as $$
-  select case a.role
+  select coalesce(case a.role
     when 'leader' then a.part_no = p_part_no and a.group_no = p_group_no
     when 'part'   then a.part_no = p_part_no
-    else true end
+    else true end, false)
 $$;
 
 -- 기수 결정: 간부는 지난 기수도 열 수 있고, 그 외는 항상 진행 중인 기수
@@ -248,10 +253,16 @@ language sql stable security definer set search_path = app, pg_temp as $$
     from app.groups g where g.id = p_group_id
 $$;
 
+-- 두 자리로 채우되 100 이상은 자르지 않는다(lpad 는 길면 잘라 버림)
+create or replace function app.pad2(n int) returns text
+language sql immutable as $$
+  select case when n > 99 then n::text else lpad(n::text, 2, '0') end
+$$;
+
 -- 고유번호 자동 생성: 기수접두 + 파트(2) + 조(2) + 순번(2)
 create or replace function app.auto_code(p_prefix text, p_part int, p_group int, p_seq int) returns text
 language sql immutable as $$
-  select p_prefix || lpad(p_part::text, 2, '0') || lpad(p_group::text, 2, '0') || lpad(p_seq::text, 2, '0')
+  select p_prefix || app.pad2(p_part) || app.pad2(p_group) || app.pad2(p_seq)
 $$;
 
 -- 파트·조가 없으면 만들고 조 id 를 돌려준다
@@ -279,7 +290,7 @@ begin
     insert into app.groups (part_id, no, code)
     values (v_part, p_group_no,
             coalesce(nullif(trim(p_group_code), ''),
-                     p_cohort.code_prefix || lpad(p_part_no::text, 2, '0') || lpad(p_group_no::text, 2, '0')))
+                     p_cohort.code_prefix || app.pad2(p_part_no) || app.pad2(p_group_no)))
     returning id into v_group;
   elsif nullif(trim(p_group_code), '') is not null then
     update app.groups set code = trim(p_group_code) where id = v_group and code <> trim(p_group_code);
@@ -298,7 +309,7 @@ begin
   end if;
   pw := app.temp_password();
   insert into app.accounts (login_id, pw_hash, role, part_no, group_no, name)
-  values (lower(trim(p_login)), crypt(pw, gen_salt('bf', 8)), p_role, p_part, p_group, coalesce(p_name, ''));
+  values (lower(trim(p_login)), crypt(pw, gen_salt('bf', 8)), p_role, p_part, p_group, left(coalesce(p_name, ''), 40));
   return pw;
 end $$;
 
@@ -328,12 +339,18 @@ declare
   a app.accounts;
   v_token text;
 begin
-  select * into a from app.accounts where login_id = lower(trim(coalesce(p_login_id, '')));
+  select * into a from app.accounts where login_id = lower(trim(coalesce(p_login_id, ''))) for update;
   if not found or not a.is_active then
+    -- 없는 아이디도 비슷한 시간이 걸리게 해서 아이디 존재 여부를 추측하기 어렵게 한다
+    perform crypt(coalesce(p_password, ''), gen_salt('bf', 8));
     return jsonb_build_object('ok', false, 'error', '아이디 또는 비밀번호가 올바르지 않습니다');
   end if;
   if a.locked_until is not null and a.locked_until > now() then
     return jsonb_build_object('ok', false, 'error', '로그인 시도가 너무 많습니다. 1분 뒤에 다시 해 주세요');
+  end if;
+  if a.locked_until is not null then
+    -- 잠금 시간이 지났으면 횟수를 처음부터 다시 센다
+    a.fail_count := 0;
   end if;
   if a.pw_hash = crypt(coalesce(p_password, ''), a.pw_hash) then
     update app.accounts set fail_count = 0, locked_until = null, last_login_at = now() where id = a.id;
@@ -345,8 +362,8 @@ begin
     return jsonb_build_object('ok', true, 'token', v_token, 'me', app.me_json(a));
   end if;
   update app.accounts
-     set fail_count = fail_count + 1,
-         locked_until = case when fail_count + 1 >= 10 then now() + interval '1 minute' else null end
+     set fail_count = a.fail_count + 1,
+         locked_until = case when a.fail_count + 1 >= 10 then now() + interval '1 minute' else null end
    where id = a.id;
   return jsonb_build_object('ok', false, 'error', '아이디 또는 비밀번호가 올바르지 않습니다');
 end $$;
@@ -360,7 +377,7 @@ end $$;
 
 create or replace function public.tk_change_password(p_token text, p_old text, p_new text) returns jsonb
 language plpgsql security definer set search_path = app, extensions, pg_temp as $$
-declare a app.accounts := app.auth(p_token);
+declare a app.accounts := app.auth(p_token, true);
 begin
   if a.pw_hash <> crypt(coalesce(p_old, ''), a.pw_hash) then
     perform app.fail(400, '현재 비밀번호가 올바르지 않습니다');
@@ -381,11 +398,14 @@ end $$;
 create or replace function public.tk_me(p_token text, p_cohort_id int default null) returns jsonb
 language plpgsql security definer set search_path = app, pg_temp as $$
 declare
-  a app.accounts := app.auth(p_token);
+  a app.accounts := app.auth(p_token, true);
   c app.cohorts;
   v_parts jsonb;
   v_cohorts jsonb := '[]'::jsonb;
 begin
+  if a.must_change then
+    return jsonb_build_object('me', app.me_json(a), 'cohort', null, 'cohorts', '[]'::jsonb, 'parts', '[]'::jsonb);
+  end if;
   if app.is_exec(a) then
     select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'active', is_active,
                                                  'start_date', start_date, 'total_days', total_days)
@@ -520,7 +540,7 @@ declare
   a app.accounts := app.auth(p_token);
   m record;
 begin
-  if p_status not in ('active', 'dropped', 'unknown') then
+  if p_status is null or p_status not in ('active', 'dropped', 'unknown') then
     perform app.fail(400, '상태 값이 올바르지 않습니다');
   end if;
   select mm.id, mm.status, p.no as part_no, g.no as group_no, c.total_days, c.is_active, c.leader_can_set_status
@@ -577,6 +597,9 @@ begin
   if v_status not in ('active', 'dropped', 'unknown') then
     perform app.fail(400, '상태 값이 올바르지 않습니다');
   end if;
+  if length(coalesce(p_member ->> 'name', '')) > 40 or length(v_code) > 20 then
+    perform app.fail(400, '이름은 40자, 고유번호는 20자까지 쓸 수 있습니다');
+  end if;
   if v_id is not null then
     select mm.*, p.no as part_no, g.no as group_no into old
       from app.members mm
@@ -616,6 +639,9 @@ begin
   end if;
 
   if v_id is null then
+    if (select count(*) from app.members where group_id = v_gid) >= 300 then
+      perform app.fail(400, '한 조에는 300명까지만 등록할 수 있습니다');
+    end if;
     select coalesce(max(seq), -1) + 1 into v_seq from app.members where group_id = v_gid;
     if v_code = '' then
       v_code := app.auto_code(c.code_prefix, v_part, v_group, v_seq);
@@ -627,7 +653,8 @@ begin
     insert into app.members (cohort_id, group_id, seq, code, name, is_leader, status, dropped_day, checks)
     values (c.id, v_gid, v_seq, v_code, trim(coalesce(p_member ->> 'name', '')),
             coalesce((p_member ->> 'leader')::boolean, false), v_status,
-            case when v_status = 'dropped' then (p_member ->> 'dropped_day')::int end,
+            case when v_status = 'dropped'
+                 then least(greatest(coalesce((p_member ->> 'dropped_day')::int, 1), 1), c.total_days) end,
             repeat('0', c.total_days))
     returning * into v_row;
     perform app.log(a.login_id, 'member_add', jsonb_build_object('m', v_row.id, 'part', v_part, 'group', v_group));
@@ -645,7 +672,8 @@ begin
            is_leader = case when p_member ? 'leader' then coalesce((p_member ->> 'leader')::boolean, false) else is_leader end,
            status = case when p_member ? 'status' then v_status else status end,
            dropped_day = case when p_member ? 'status'
-                              then (case when v_status = 'dropped' then coalesce((p_member ->> 'dropped_day')::int, dropped_day, 1) end)
+                              then (case when v_status = 'dropped'
+                                         then least(greatest(coalesce((p_member ->> 'dropped_day')::int, dropped_day, 1), 1), c.total_days) end)
                               else dropped_day end,
            updated_at = now()
      where id = v_id
@@ -715,6 +743,8 @@ begin
                'cum_all', coalesce(sum(length(replace(left(m.checks, v_ref), '0', ''))), 0),
                'behind', count(m.id) filter (where m.status <> 'dropped'
                                                and length(replace(left(m.checks, v_ref), '0', '')) < v_rd),
+               'behind3', count(m.id) filter (where m.status <> 'dropped'
+                                                and length(replace(left(m.checks, v_ref), '0', '')) <= v_rd - 3),
                'last_check', max(m.updated_at) filter (where m.checks like '%1%')
              ) as x
         from app.parts p
@@ -787,7 +817,7 @@ begin
   if not exists (select 1 from app.parts where cohort_id = c.id and no = p_part_no) then
     perform app.fail(404, '파트를 찾을 수 없습니다');
   end if;
-  v_login := 'p' || lpad(p_part_no::text, 2, '0');
+  v_login := 'p' || app.pad2(p_part_no);
   v_pw := app.make_account(v_login, 'part', p_part_no, null, p_part_no || '파트장');
   if v_pw is not null then
     v_out := v_out || jsonb_build_object('login_id', v_login, 'password', v_pw, 'role', 'part',
@@ -795,7 +825,7 @@ begin
   end if;
   for g in select gg.no from app.groups gg join app.parts p on p.id = gg.part_id
             where p.cohort_id = c.id and p.no = p_part_no order by gg.no loop
-    v_login := 'p' || lpad(p_part_no::text, 2, '0') || 'g' || lpad(g.no::text, 2, '0');
+    v_login := 'p' || app.pad2(p_part_no) || 'g' || app.pad2(g.no);
     v_pw := app.make_account(v_login, 'leader', p_part_no, g.no, p_part_no || '파트 ' || g.no || '조장');
     if v_pw is not null then
       v_out := v_out || jsonb_build_object('login_id', v_login, 'password', v_pw, 'role', 'leader',
@@ -819,7 +849,7 @@ begin
   if not app.is_exec(a) then
     perform app.fail(403, '계정 발급은 간부만 할 수 있습니다');
   end if;
-  if p_role not in ('leader', 'part', 'exec', 'super') then
+  if p_role is null or p_role not in ('leader', 'part', 'exec', 'super') then
     perform app.fail(400, '역할 값이 올바르지 않습니다');
   end if;
   if p_role in ('exec', 'super') and a.role <> 'super' then
@@ -885,7 +915,7 @@ begin
     perform app.fail(403, '이 계정을 수정할 권한이 없습니다');
   end if;
   update app.accounts
-     set is_active = coalesce(p_active, is_active), name = coalesce(p_name, name)
+     set is_active = coalesce(p_active, is_active), name = coalesce(left(p_name, 40), name)
    where id = t.id;
   if p_active is false then
     delete from app.sessions where account_id = t.id;
@@ -911,9 +941,26 @@ begin
   if not app.is_exec(a) then
     perform app.fail(403, '기수 관리는 간부만 할 수 있습니다');
   end if;
+  if v_sched is not null then
+    if jsonb_typeof(v_sched) <> 'array' or jsonb_array_length(v_sched) not between 1 and 400 then
+      perform app.fail(400, '진도표는 1~400일차여야 합니다');
+    end if;
+    if exists (select 1 from jsonb_array_elements(v_sched) e where jsonb_typeof(e) <> 'object') then
+      perform app.fail(400, '진도표 형식이 올바르지 않습니다');
+    end if;
+    -- 형식을 정리해 저장: t = 본문(100자까지), s = 0 또는 1
+    select jsonb_agg(jsonb_build_object(
+             't', left(coalesce(e ->> 't', ''), 100),
+             's', case when coalesce(e ->> 's', '0') in ('1', 'true') then 1 else 0 end) order by ord)
+      into v_sched
+      from jsonb_array_elements(v_sched) with ordinality as x(e, ord);
+  end if;
+  if length(coalesce(p_cohort ->> 'name', '')) > 30 or length(coalesce(p_cohort ->> 'code_prefix', '')) > 4 then
+    perform app.fail(400, '기수 이름은 30자, 고유번호 앞자리는 4자까지 쓸 수 있습니다');
+  end if;
   if v_id is null then
     if coalesce(trim(p_cohort ->> 'name'), '') = '' or (p_cohort ->> 'start_date') is null
-       or v_sched is null or jsonb_typeof(v_sched) <> 'array' or jsonb_array_length(v_sched) = 0 then
+       or v_sched is null then
       perform app.fail(400, '기수 이름, 시작일, 진도표가 필요합니다');
     end if;
     if exists (select 1 from app.cohorts where name = trim(p_cohort ->> 'name')) then
@@ -993,6 +1040,7 @@ declare
   n_upd int := 0;
   n_mov int := 0;
   n_same int := 0;
+  v_seen bigint[] := '{}';
 begin
   if not app.is_exec(a) then
     perform app.fail(403, '명단 올리기는 간부만 할 수 있습니다');
@@ -1015,6 +1063,9 @@ begin
     if v_name = '' and v_code = '' then
       continue;
     end if;
+    if length(v_name) > 40 or length(v_code) > 20 then
+      perform app.fail(400, '이름은 40자, 고유번호는 20자까지 쓸 수 있습니다: ' || left(v_name, 20));
+    end if;
     v_gid := app.ensure_group(c, (r ->> 'part')::int, (r ->> 'group')::int, r ->> 'part_name', r ->> 'group_code');
     v_mid := null;
     if v_code <> '' then
@@ -1022,7 +1073,11 @@ begin
     end if;
     if v_mid is null and v_name <> '' then
       select id into v_mid from app.members
-       where group_id = v_gid and name = v_name and (v_code = '' or code = '') order by id limit 1;
+       where group_id = v_gid and name = v_name and (v_code = '' or code = '')
+         and id <> all (v_seen) order by id limit 1;
+    end if;
+    if v_mid is not null then
+      v_seen := v_seen || v_mid;
     end if;
     if v_mid is null then
       select coalesce(max(seq), -1) + 1 into v_seq from app.members where group_id = v_gid;
@@ -1034,7 +1089,9 @@ begin
         end loop;
       end if;
       insert into app.members (cohort_id, group_id, seq, code, name, is_leader, status, checks)
-      values (c.id, v_gid, v_seq, v_code, v_name, v_leader, coalesce(v_status, 'unknown'), repeat('0', c.total_days));
+      values (c.id, v_gid, v_seq, v_code, v_name, v_leader, coalesce(v_status, 'unknown'), repeat('0', c.total_days))
+      returning id into v_mid;
+      v_seen := v_seen || v_mid;
       n_ins := n_ins + 1;
     else
       select * into v_old from app.members where id = v_mid for update;

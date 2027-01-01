@@ -73,7 +73,7 @@
     calc() {
       const ov = this.s.ov, map = new Map();
       for (const g of ov.groups) {
-        const st = { initial: g.initial, active: g.active, unknown: g.unknown, dropped: g.dropped, target: g.active + g.unknown, done_ref: g.done_ref, cum: g.cum, cum_all: g.cum_all, behind: g.behind, rd: ov.reading_days };
+        const st = { initial: g.initial, active: g.active, unknown: g.unknown, dropped: g.dropped, target: g.active + g.unknown, done_ref: g.done_ref, cum: g.cum, cum_all: g.cum_all, behind: g.behind, behind3: g.behind3, rd: ov.reading_days };
         if (!map.has(g.part)) map.set(g.part, { no: g.part, name: g.part_name, groups: 0, st: {} });
         const p = map.get(g.part);
         p.groups++;

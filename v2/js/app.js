@@ -81,9 +81,10 @@
       try {
         await TK.api('tk_change_password', { p_old: f.old ? f.old.value : TK.tempPw, p_new: f.pw.value });
         TK.tempPw = null;
-        TK.me.must_change = false;
         TK.toast('비밀번호를 바꿨어요');
-        if (location.hash === '#/pw') location.hash = '#/'; else route();
+        // 임시 비밀번호 상태에서는 서버가 기수·파트 정보를 주지 않으므로 다시 받아 온다
+        if (location.hash === '#/pw') history.replaceState(null, '', location.pathname + location.search);
+        await TK.boot();
       } catch (e) { err.textContent = e.message; btn.disabled = false; }
     });
   }
