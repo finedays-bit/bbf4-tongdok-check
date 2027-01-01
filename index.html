@@ -546,7 +546,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   <div class="sheet">
     <div class="sheet-head"><h2 id="scTitle">카톡 공유용 현황</h2><button class="icon-btn" type="button" data-close="sheetCopy"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
     <p class="hint-note">아래 문구를 길게 눌러 복사하거나 '전체 선택' 후 복사하세요.</p>
-    <textarea id="scText" readonly rows="8" style="width:100%;border-radius:12px;background:var(--fill);padding:12px 14px;font-size:14px;line-height:1.5;color:var(--text);resize:none;"></textarea>
+    <textarea id="scText" readonly rows="8" style="width:100%;border-radius:12px;background:var(--fill);padding:12px 14px;font-size:14px;line-height:1.5;color:var(--text);resize:none;max-height:46vh;overflow-y:auto;"></textarea>
     <div class="action-row">
       <button class="btn btn-fill" type="button" data-close="sheetCopy">닫기</button>
       <button class="btn btn-key" type="button" id="scSelectAll">전체 선택</button>
@@ -1005,24 +1005,37 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     document.getElementById('schedList').innerHTML = h || '<div class="empty-msg">해당하는 일차가 없어요.</div>';
   }
 
+  function buildCopyText() {
+    const done = [], todo = [];
+    for (const m of MEMBERS) (isChecked(m.code,activeEp)?done:todo).push(m.code);
+    const total = MEMBERS.length;
+    const pct = total ? Math.round(done.length / total * 100) : 0;
+    const [mo, da] = sched(activeEp).d.split('/');
+    const lines = [
+      `${activeGroup}조 ${Number(mo)}월${Number(da)}일 ${activeEp}일차`,
+      `완료 ${done.length}/${total}(${activeEp}일차 완독률${pct}%)`
+    ];
+    if (done.length) lines.push(...done);
+    lines.push('', `미완료 ${todo.length}/${total}`);
+    if (todo.length) lines.push(...todo);
+    return lines;
+  }
+
   function openCopySheet() {
+    const ta = document.getElementById('scText');
     if (isHoly(activeEp)) {
       document.getElementById('scTitle').textContent = `${activeGroup}조 · ${activeEp}회차 주일`;
-      document.getElementById('scText').value = [
+      ta.value = [
         `[BBF 4기 ${activeGroup}조(${groupPrefix(activeGroup)}) ${activeEp}일차 · 주일]`,
         `${dateLong(activeEp)} 주일은 쉬는 날입니다. 인원수 없음.`
       ].join('\n');
+      ta.rows = 3;
       openSheet('sheetCopy'); return;
     }
-    const done = [], todo = [];
-    for (const m of MEMBERS) (isChecked(m.code,activeEp)?done:todo).push(`${m.shortNo} ${displayName(m)}`);
+    const lines = buildCopyText();
     document.getElementById('scTitle').textContent = `${activeGroup}조 · ${activeEp}회차 현황`;
-    document.getElementById('scText').value = [
-      `[BBF 4기 ${activeGroup}조(${groupPrefix(activeGroup)}) ${activeEp}회차 통독 현황]`,
-      `인증 ${done.length} / ${MEMBERS.length}명`, '',
-      done.length ? `완료: ${done.join(', ')}` : '완료: 없음',
-      todo.length ? `미인증: ${todo.join(', ')}` : '전원 완료!'
-    ].join('\n');
+    ta.value = lines.join('\n');
+    ta.rows = Math.min(Math.max(lines.length, 3), 22);
     openSheet('sheetCopy');
   }
 
