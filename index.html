@@ -231,8 +231,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .dash-stat-val span { font-size: 12.5px; font-weight: 500; color: var(--quiet); margin-left: 3px; }
 .dash-stat-sub { font-size: 12px; color: var(--quiet); }
 .dash-groups { display: flex; flex-direction: column; gap: 6px; }
-.dg-row { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; background: var(--fill); border-radius: 14px; padding: 10px 12px; }
-.dg-row:active { transform: scale(0.99); }
+.dg-row { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; text-align: left; background: var(--fill); border-radius: 14px; padding: 10px 12px; }
 .dg-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .dg-name { font-size: 14px; font-weight: 700; flex-shrink: 0; }
 .dg-name small { font-size: 11.5px; color: var(--quiet); font-weight: 500; margin-left: 4px; }
@@ -287,6 +286,40 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .sr-count { font-size: 11.5px; color: var(--quiet); white-space: nowrap; }
 .sr-count.rest { font-size: 11px; font-weight: 800; color: var(--sun); background: rgba(217, 68, 95, 0.16); border-radius: 999px; padding: 2px 8px; align-self: center; }
 .sched-row.current .sr-count.rest { color: var(--on-key); background: transparent; }
+/* ---- 누적 미완료 ---- */
+.cum-box { background: var(--fill); border-radius: 14px; overflow: hidden; }
+.cum-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 13px; text-align: left; }
+.cum-head-main { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.cum-label { font-size: 13.5px; font-weight: 700; }
+.cum-count { font-size: 13.5px; font-weight: 800; color: var(--red); }
+.cum-box.zero .cum-count { color: var(--green); }
+.cum-note { font-size: 11.5px; color: var(--quiet); font-weight: 600; }
+.cum-toggle { font-size: 12px; font-weight: 600; color: var(--quiet); white-space: nowrap; flex-shrink: 0; }
+.cum-box.ref { background: var(--sun-soft); }
+.cum-box.ref .cum-label, .cum-box.ref .cum-count { color: var(--sun); }
+.cum-body { border-top: 1px solid var(--card); padding: 8px 13px 11px; display: flex; flex-direction: column; gap: 2px; }
+.cum-item { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 3px 0; flex-wrap: wrap; }
+.cum-item + .cum-item { border-top: 1px solid var(--card); }
+.cum-item-code { font-size: 13px; font-weight: 700; }
+.cum-item-days { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.cum-day-chip { min-height: 28px; padding: 0 8px; border-radius: 8px; background: var(--card); font-size: 11.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.cum-day-chip.more { background: transparent; padding: 0 2px; }
+.cum-empty { font-size: 12.5px; color: var(--quiet); padding: 4px 0; }
+.cum-badge { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.cum-badge.warn { background: rgba(217, 119, 6, 0.14); color: #B45309; }
+.cum-badge.danger { background: rgba(198, 40, 40, 0.12); color: var(--red); }
+.cum-badge.ok { background: var(--green-soft); color: var(--green); }
+@media (prefers-color-scheme: dark) {
+  .cum-badge.warn { background: rgba(245, 158, 11, 0.18); color: #FBBF24; }
+  .cum-badge.danger { background: rgba(248, 113, 113, 0.16); color: #FCA5A5; }
+}
+.m-badge-line { margin-top: 3px; display: flex; gap: 4px; flex-wrap: wrap; }
+.dg-open { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; cursor: pointer; }
+.dg-open:active { opacity: 0.72; }
+.dg-actions { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.dg-copy-btn { min-height: 36px; padding: 0 13px; border-radius: 10px; background: var(--card); font-size: 12.5px; font-weight: 700; color: var(--text); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.dg-copy-btn .ico { width: 14px; height: 14px; }
+.dm-line3 { font-size: 12px; color: var(--red); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -362,6 +395,18 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
     <div class="sched-badge" id="epSchedBadge"></div>
 
+    <div class="cum-box" id="cumBox">
+      <button class="cum-head" type="button" id="cumHead" aria-expanded="false">
+        <span class="cum-head-main">
+          <span class="cum-label" id="cumLabel">누적 미완료</span>
+          <span class="cum-count" id="cumCount">0명</span>
+          <span class="cum-note" id="cumNote">(주일 제외)</span>
+        </span>
+        <span class="cum-toggle" id="cumToggle">명단 보기 ▾</span>
+      </button>
+      <div class="cum-body hidden" id="cumBody"></div>
+    </div>
+
     <div class="rest-box hidden" id="epRestBox"></div>
 
     <div class="toolbar" id="roundToolbar">
@@ -369,6 +414,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
         <button class="chip active" type="button" data-filter="all" id="chipAll">전체</button>
         <button class="chip" type="button" data-filter="todo">미인증</button>
         <button class="chip" type="button" data-filter="done">인증</button>
+        <button class="chip" type="button" data-filter="cum" id="chipCum">누적 미완료 0</button>
       </div>
       <button class="text-btn" type="button" id="btnToggleAll">전체 체크</button>
     </div>
@@ -463,11 +509,15 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
           <div class="dash-stat-sub" id="dsLateSub">기준일 미인증 0명</div>
         </div>
       </div>
+      <div class="action-row">
+        <button class="btn btn-key" type="button" id="btnDashCopyAll">전체 조 요약 카톡 복사</button>
+      </div>
+      <p class="hint-note" id="dashCopyHint">기준 읽기일(주일 제외) 기준으로 1~11조 전체 현황을 카톡 양식으로 복사합니다.</p>
     </div>
 
     <div class="card">
       <div class="card-title">조별 체크 집계 <span class="dash-count">1~11조 · 210명</span></div>
-      <p class="hint-note">조를 누르면 그 조의 회차별 화면(기준 일차)으로 바로 이동합니다.</p>
+      <p class="hint-note">조를 누르면 그 조의 회차별 화면(기준 일차)으로 바로 이동하고, 오른쪽 <b>카톡 복사</b>를 누르면 조장님 양식 그대로(누적 미완료 포함) 그 조 현황을 복사할 수 있어요.</p>
       <div class="dash-groups" id="dashGroupList"></div>
     </div>
 
@@ -751,6 +801,19 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   const readingEpAtOrBefore = ep => { let e = Math.min(TOTAL_EP, Math.max(1, ep)); while (e > 1 && isHoly(e)) e--; return e; };
   const nextReadingEp = ep => { for (let e = ep + 1; e <= TOTAL_EP; e++) if (!isHoly(e)) return e; return 0; };
   const prevReadingEp = ep => { for (let e = ep - 1; e >= 1; e--) if (!isHoly(e)) return e; return 0; };
+  // 누적 미완료: 1일차~ep까지의 읽기일(주일 제외) 중 빠진(미체크) 일차 목록 — 조원 행·요약 바·카톡 복사·대시보드 공통
+  const missedReadingDays = (code, ep) => {
+    const out = [];
+    const upTo = Math.min(TOTAL_EP, Math.max(0, Number(ep) || 0));
+    for (let e = 1; e <= upTo; e++) if (!isHoly(e) && !isChecked(code, e)) out.push(e);
+    return out;
+  };
+  // 빠진 일차가 6개 이상이면 보기 좋게 축약: 1,2,4,5,6일차 외 N일
+  const formatMissedDays = days => {
+    if (!days || !days.length) return '';
+    if (days.length >= 6) return days.slice(0, 5).join(',') + `일차 외 ${days.length - 5}일`;
+    return days.join(',') + '일차';
+  };
 
   const urlParams = new URLSearchParams(location.search);
   const qpGroupRaw = (urlParams.get('g') || '').trim();
@@ -779,6 +842,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   let dashSort = 'late';          // 'late' | 'code'
   let matrixRangeIdx = 0, epRangeIdx = 0, smCode = null, smRange = '0', editingCode = null, pendingAllAction = null;
   let schedMonth = 'all';
+  let cumOpen = false;
   function getTodayEp() { const info = calcBaseFromStart(dashStartDate); return info ? info.ep : 0; }
 
   let toastTimer = null;
@@ -838,12 +902,57 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     el.innerHTML = `<div class="sb-top"><span class="sb-date">${dateLong(activeEp)}</span>${holy ? '<span class="sb-holy">주일</span>' : ''}${activeEp === getTodayEp() ? '<span class="sb-today">오늘</span>' : ''}<span class="sb-day">${activeEp}일차</span></div><div class="sb-text">${holy ? '주일 · 쉬는 날 (인원수 없음)' : esc(info.t)}</div>`;
   }
 
+  const cumEffEp = () => isHoly(activeEp) ? readingEpAtOrBefore(activeEp) : activeEp;
+
+  function renderCumBox(effEp, missMap) {
+    const box = document.getElementById('cumBox');
+    if (!box) return;
+    const holy = isHoly(activeEp);
+    const items = [];
+    for (const m of MEMBERS) { const days = missMap.get(m.code) || []; if (days.length) items.push({ code: m.code, days }); }
+    const rangeText = effEp <= 1 ? '1일차' : `1~${effEp}일차`;
+    box.classList.toggle('zero', items.length === 0);
+    box.classList.toggle('ref', holy);
+    document.getElementById('cumLabel').textContent = holy ? `직전 읽기일 ${effEp}일차 기준 누적 미완료` : `${rangeText} 누적 미완료`;
+    document.getElementById('cumCount').textContent = `${items.length}명`;
+    document.getElementById('cumNote').textContent = holy ? '(주일 제외 · 참고)' : '(주일 제외)';
+    const toggleEl = document.getElementById('cumToggle');
+    toggleEl.textContent = cumOpen ? '접기 ▴' : '명단 보기 ▾';
+    toggleEl.classList.toggle('hidden', !items.length);
+    document.getElementById('cumHead').setAttribute('aria-expanded', cumOpen ? 'true' : 'false');
+    const body = document.getElementById('cumBody');
+    body.classList.toggle('hidden', !(cumOpen && items.length));
+    if (cumOpen && items.length) {
+      body.innerHTML = items.map(it => {
+        const shown = it.days.slice(0, 5), rest = it.days.length - shown.length;
+        const cls = it.days.length >= 3 ? 'danger' : 'warn';
+        return `<div class="cum-item">
+          <span class="cum-item-code">${it.code}</span>
+          <span class="cum-item-days">${shown.map(d => `<button class="cum-day-chip" type="button" data-jump-missed="${d}">${d}일차</button>`).join('')}${rest ? `<span class="cum-day-chip more">외 ${rest}일</span>` : ''}</span>
+          <span class="cum-badge ${cls}">${it.days.length}일 밀림</span>
+        </div>`;
+      }).join('');
+    } else if (cumOpen) {
+      body.innerHTML = `<div class="cum-empty">누적 미완료가 없어요. 모두 따라오고 있어요.</div>`;
+    }
+  }
+
+  const missBadgeHtml = miss => miss && miss.length
+    ? `<div class="m-badge-line"><span class="cum-badge ${miss.length >= 3 ? 'danger' : 'warn'}">누적 -${miss.length}일 (${formatMissedDays(miss)})</span></div>`
+    : '';
+
   function renderRound() {
     document.getElementById('epLabel').textContent = `${activeEp}회차`;
     const holy = isHoly(activeEp);
     const chipAllEl = document.getElementById('chipAll');
     if (chipAllEl) chipAllEl.textContent = `전체 ${MEMBERS.length}`;
     renderSchedBadge();
+    const effEp = cumEffEp();
+    const missMap = new Map();
+    let cumCount = 0;
+    for (const m of MEMBERS) { const d = missedReadingDays(m.code, effEp); if (d.length) cumCount++; missMap.set(m.code, d); }
+    document.getElementById('chipCum').textContent = `누적 미완료 ${cumCount}`;
+    renderCumBox(effEp, missMap);
     document.getElementById('epPrev').disabled = activeEp <= 1;
     document.getElementById('epNext').disabled = activeEp >= TOTAL_EP;
     document.getElementById('epPrev').style.opacity = activeEp <= 1 ? '0.35' : '1';
@@ -871,7 +980,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
             <span class="m-code">${m.code}</span>
             <span class="m-name ${nm?'':'empty'}">${esc(nm||'이름 미입력')}</span>
             ${m.role?`<span class="m-role">${m.role}${(isAdmin && m.code===ADMIN_CODE)?' · 관리자':''}</span>`:''}
-          </div></div>
+          </div>${missBadgeHtml(missMap.get(m.code))}</div>
           <span class="m-count">${memberDone(m.code)}/${TOTAL_EP}</span>
         </div>`;
       }).join('');
@@ -881,11 +990,13 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     const q = searchQuery.trim().toLowerCase();
     const list = MEMBERS.filter(m => {
       const ch = isChecked(m.code, activeEp);
+      const miss = missMap.get(m.code) || [];
       if (activeFilter === 'todo' && ch) return false;
       if (activeFilter === 'done' && !ch) return false;
+      if (activeFilter === 'cum' && !miss.length) return false;
       return !q || getName(m).toLowerCase().includes(q) || m.code.includes(q) || m.shortNo.includes(q);
     });
-    if (!list.length) { el.innerHTML = `<div class="empty-msg">${activeFilter==='todo'?'모든 조원이 인증을 마쳤어요!':'해당하는 조원이 없어요.'}</div>`; return; }
+    if (!list.length) { el.innerHTML = `<div class="empty-msg">${activeFilter==='todo'?'모든 조원이 인증을 마쳤어요!':activeFilter==='cum'?'누적 미완료가 없어요. 모두 따라오고 있어요!':'해당하는 조원이 없어요.'}</div>`; return; }
     el.innerHTML = list.map(m => {
       const ch = isChecked(m.code, activeEp), nm = getName(m);
       return `<div class="member-row ${ch?'checked':''}" role="button" data-toggle="${m.code}">
@@ -894,7 +1005,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
           <span class="m-code">${m.code}</span>
           <span class="m-name ${nm?'':'empty'}">${esc(nm||'이름 미입력')}</span>
           ${m.role?`<span class="m-role">${m.role}${(isAdmin && m.code===ADMIN_CODE)?' · 관리자':''}</span>`:''}
-        </div></div>
+        </div>${missBadgeHtml(missMap.get(m.code))}</div>
         <span class="m-count">${memberDone(m.code)}/${TOTAL_EP}</span>
         <button class="m-edit-btn" type="button" data-edit="${m.code}" aria-label="이름 수정">${PENCIL_SVG}</button>
       </div>`;
@@ -1005,19 +1116,31 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     document.getElementById('schedList').innerHTML = h || '<div class="empty-msg">해당하는 일차가 없어요.</div>';
   }
 
-  function buildCopyText() {
+  // 조별 카톡 복사 양식 — 회차별 화면의 조장 양식과 대시보드의 조별 카톡 복사가 같은 함수를 쓴다.
+  function buildCopyText(g, ep) {
+    const members = buildMembers(g);
     const done = [], todo = [];
-    for (const m of MEMBERS) (isChecked(m.code,activeEp)?done:todo).push(m.code);
-    const total = MEMBERS.length;
+    for (const m of members) (isChecked(m.code,ep)?done:todo).push(m.code);
+    const total = members.length;
     const pct = total ? Math.round(done.length / total * 100) : 0;
-    const [mo, da] = sched(activeEp).d.split('/');
+    const [mo, da] = sched(ep).d.split('/');
     const lines = [
-      `${activeGroup}조 ${Number(mo)}월${Number(da)}일 ${activeEp}일차`,
-      `완료 ${done.length}/${total}(${activeEp}일차 완독률${pct}%)`
+      `${g}조 ${Number(mo)}월${Number(da)}일 ${ep}일차`,
+      `완료 ${done.length}/${total}(${ep}일차 완독률${pct}%)`
     ];
     if (done.length) lines.push(...done);
     lines.push('', `미완료 ${todo.length}/${total}`);
     if (todo.length) lines.push(...todo);
+    // 2일차 이상부터, 1~ep일차 읽기일 중 빠진 사람이 있으면 빈 줄 하나 띄우고 누적 미완료 블록을 덧붙인다.
+    // 1일차는 당일 미완료 = 누적 미완료라 중복 블록을 붙이지 않는다.
+    if (ep >= 2 && !isHoly(ep)) {
+      const missed = [];
+      for (const m of members) { const d = missedReadingDays(m.code, ep); if (d.length) missed.push({ code: m.code, days: d }); }
+      if (missed.length) {
+        lines.push('', `누적 미완료(1~${ep}일차, 주일 제외) ${missed.length}명`);
+        for (const it of missed) lines.push(`${it.code} (-${it.days.length}일: ${formatMissedDays(it.days)})`);
+      }
+    }
     return lines;
   }
 
@@ -1032,10 +1155,10 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       ta.rows = 3;
       openSheet('sheetCopy'); return;
     }
-    const lines = buildCopyText();
+    const lines = buildCopyText(activeGroup, activeEp);
     document.getElementById('scTitle').textContent = `${activeGroup}조 · ${activeEp}회차 현황`;
     ta.value = lines.join('\n');
-    ta.rows = Math.min(Math.max(lines.length, 3), 22);
+    ta.rows = Math.min(Math.max(lines.length, 3), 26);
     openSheet('sheetCopy');
   }
 
@@ -1189,6 +1312,14 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   });
   document.getElementById('btnCopyStatus').addEventListener('click', openCopySheet);
   document.getElementById('btnCopyTop').addEventListener('click', openCopySheet);
+  document.getElementById('cumHead').addEventListener('click', () => { cumOpen = !cumOpen; renderRound(); });
+  document.getElementById('cumBody').addEventListener('click', e => {
+    const b = e.target.closest('[data-jump-missed]'); if (!b) return;
+    activeEp = Number(b.dataset.jumpMissed);
+    activeFilter = 'all';
+    document.querySelectorAll('#panelRound [data-filter]').forEach(x => x.classList.toggle('active', x.dataset.filter === 'all'));
+    renderAll();
+  });
   document.getElementById('scSelectAll').addEventListener('click', () => {
     const ta = document.getElementById('scText'); ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
     try { if (document.execCommand('copy')) { showToast('복사했어요!'); return; } } catch (_) {}
@@ -1227,19 +1358,65 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     for (let g = 1; g <= TOTAL_GROUPS; g++) {
       for (const m of buildMembers(g)) {
         let done = 0, readDone = 0;
+        const missed = [];
         for (let ep = 1; ep <= TOTAL_EP; ep++) {
-          if (!isChecked(m.code, ep)) continue;
-          done++;
-          if (ep <= baseEp && !isHoly(ep)) readDone++;
+          const on = isChecked(m.code, ep);
+          if (on) { done++; if (ep <= baseEp && !isHoly(ep)) readDone++; }
+          else if (ep <= baseEp && !isHoly(ep)) missed.push(ep);
         }
         rows.push({
-          code: m.code, g, shortNo: m.shortNo, name: getName(m), done, readDone,
+          code: m.code, g, shortNo: m.shortNo, name: getName(m), done, readDone, missed,
           baseChecked: isChecked(m.code, baseReadEp),
-          daysLate: Math.max(0, baseReadDays - readDone)
+          daysLate: missed.length
         });
       }
     }
     return rows;
+  }
+
+  // 대시보드 > 전체 조 요약 카톡 복사 양식 (기준 읽기일 기준, 1~11조)
+  function buildDashSummaryCopyLines() {
+    const baseReadEp = readingEpAtOrBefore(dashBaseEp);
+    const info = sched(baseReadEp);
+    const [mo, da] = info.d.split('/');
+    const rows = computeDashRows(dashBaseEp);
+    const total = rows.length;
+    const baseDone = rows.filter(r => r.baseChecked).length;
+    const pct = total ? Math.round(baseDone / total * 100) : 0;
+    const lines = [
+      `BBF 4기 4파트 현황 (${Number(mo)}월${Number(da)}일 ${baseReadEp}일차 기준)`,
+      `전체 완독 ${baseDone}/${total}명 (${pct}%)`,
+      ''
+    ];
+    for (let g = 1; g <= TOTAL_GROUPS; g++) {
+      const gr = rows.filter(r => r.g === g);
+      const done = gr.filter(r => r.baseChecked).length;
+      const gpct = gr.length ? Math.round(done / gr.length * 100) : 0;
+      const late = gr.filter(r => r.daysLate >= 1).length;
+      lines.push(`${g}조 ${done}/${gr.length} (${gpct}%) · 누적미완료 ${late}명`);
+    }
+    return lines;
+  }
+
+  function openDashSummaryCopy() {
+    const lines = buildDashSummaryCopyLines();
+    const baseReadEp = readingEpAtOrBefore(dashBaseEp);
+    document.getElementById('scTitle').textContent = `전체 조 요약 · ${baseReadEp}일차 기준`;
+    const ta = document.getElementById('scText');
+    ta.value = lines.join('\n');
+    ta.rows = Math.min(Math.max(lines.length, 3), 26);
+    openSheet('sheetCopy');
+  }
+
+  // 대시보드 > 조별 '카톡 복사' — 조장님 양식(buildCopyText) 그대로, 기준 일차(주일이면 직전 읽기일) 기준
+  function openDashGroupCopy(g) {
+    const ep = readingEpAtOrBefore(dashBaseEp);
+    const lines = buildCopyText(g, ep);
+    document.getElementById('scTitle').textContent = `${g}조 · ${ep}회차 현황`;
+    const ta = document.getElementById('scText');
+    ta.value = lines.join('\n');
+    ta.rows = Math.min(Math.max(lines.length, 3), 26);
+    openSheet('sheetCopy');
   }
 
   function renderDashboard() {
@@ -1289,14 +1466,19 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       const todo = gr.length - done;
       const late = gr.filter(r => r.daysLate >= 1).length;
       const pct = Math.round(done / gr.length * 100);
-      gh += `<button class="dg-row" type="button" data-dg="${g}">
-        <div class="dg-top">
-          <span class="dg-name">${g}조<small>${groupPrefix(g)}</small></span>
-          <span class="dg-nums">완료 <b>${done}</b> · 미완료 <b>${todo}</b> · ${pct}%</span>
+      gh += `<div class="dg-row">
+        <div class="dg-open" role="button" tabindex="0" data-dg="${g}">
+          <div class="dg-top">
+            <span class="dg-name">${g}조<small>${groupPrefix(g)}</small></span>
+            <span class="dg-nums">완료 <b>${done}</b> · 미완료 <b>${todo}</b> · ${pct}%</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <div class="dg-meta"><span>${baseHoly ? `주일 기준 · ${baseReadEp}일차 완료율` : `기준 ${baseEp}일차 완료율`}</span><span class="late-badge ${late >= 1 ? 'warn' : 'ok'}">밀린 인원 ${late}명</span></div>
         </div>
-        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-        <div class="dg-meta"><span>${baseHoly ? `주일 기준 · ${baseReadEp}일차 완료율` : `기준 ${baseEp}일차 완료율`}</span><span class="late-badge ${late >= 1 ? 'warn' : 'ok'}">밀린 인원 ${late}명</span></div>
-      </button>`;
+        <div class="dg-actions">
+          <button class="dg-copy-btn" type="button" data-dgcopy="${g}" aria-label="${g}조 현황 카톡 복사">카톡 복사</button>
+        </div>
+      </div>`;
     }
     document.getElementById('dashGroupList').innerHTML = gh;
 
@@ -1331,6 +1513,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
           <div class="dm-main">
             <div class="dm-line1"><span class="dm-code">${r.code}</span><span class="dm-name ${r.name ? '' : 'empty'}">${esc(nm)}</span><span class="dm-group">${r.g}조</span></div>
             <div class="dm-line2">완료 ${r.done}회차 · 읽기일 ${r.readDone}/${baseReadDays} · ${baseTag}</div>
+            ${r.missed.length ? `<div class="dm-line3">빠진 일차: ${formatMissedDays(r.missed)}</div>` : ''}
           </div>
           <span class="late-badge ${cls}">${badge}</span>
         </div>`;
@@ -1461,9 +1644,17 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     if (activeTab === 'dashboard') renderDashboard();
   });
   document.getElementById('dashGroupList').addEventListener('click', e => {
+    const cp = e.target.closest('[data-dgcopy]');
+    if (cp) { openDashGroupCopy(Number(cp.dataset.dgcopy)); return; }
     const b = e.target.closest('[data-dg]'); if (!b) return;
     jumpToGroup(Number(b.dataset.dg));
   });
+  document.getElementById('dashGroupList').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const b = e.target.closest('[data-dg]'); if (!b) return;
+    e.preventDefault(); jumpToGroup(Number(b.dataset.dg));
+  });
+  document.getElementById('btnDashCopyAll').addEventListener('click', openDashSummaryCopy);
   document.getElementById('btnExportGroupJson').addEventListener('click', () => exportGroupJson(activeGroup));
   document.getElementById('btnImportGroupJson').addEventListener('click', () => document.getElementById('dashImportFile').click());
   document.getElementById('dashImportFile').addEventListener('change', e => {
