@@ -105,12 +105,12 @@
         sel('lf', s.lf, [['behind', '밀린 사람만'], ['todo', '기준일 미완료'], ['all', '전체']]) +
         sel('ls', s.ls, [['behind', '밀린 일수 많은순'], ['code', '조·번호순']]) + '</div>';
       if (!rows.length) return h + '<p class="empty">해당하는 조원이 없어요.</p>';
-      const shown = rows.slice(0, 200);
+      const shown = rows.slice(0, s.limit || 30);
       h += '<ul class="rows">' + shown.map(x => '<li class="mrow"><span class="mmain"><span class="mname">' + (esc(x.m.name) || '<i class="quiet">이름 없음</i>') +
         (x.m.status === 'unknown' ? '<span class="tag amber">미확인</span>' : '') + '</span><span class="mmeta">' + x.g + '조 · ' + esc(x.m.code) +
         (x.miss.length ? ' · 빠진 일차: ' + TK.missText(x.miss) : '') + '</span></span>' +
         '<span class="tag ' + (x.miss.length >= 3 ? 'red' : x.miss.length ? 'amber' : 'green') + '">' + (x.miss.length ? '-' + x.miss.length + '일' : '완료') + '</span></li>').join('') + '</ul>';
-      if (rows.length > shown.length) h += '<p class="hint">' + rows.length + '명 중 200명만 표시했어요. 조 필터로 좁혀 보세요.</p>';
+      if (rows.length > shown.length) h += '<button class="link block" data-act="morerows">' + rows.length + '명 중 ' + shown.length + '명 표시 · 더 보기</button>';
       return h;
     },
     drawTrend() {
@@ -212,6 +212,7 @@
         while (r >= 1 && r <= sched.total && sched.isRest(r)) r += Number(v);
         if (r >= 1 && r <= sched.total) { s.ref = r; this.paint(); }
       }
+      else if (act === 'morerows') { s.limit = (s.limit || 30) + 50; this.paint(); }
       else if (act === 'reftoday') { s.ref = sched.readingDay(sched.today()); this.paint(); }
       else if (act === 'opengroup') location.hash = '#/g/' + s.partNo + '/' + v;
       else if (act === 'kakaoall') TK.copy(this.kakaoAll(), '전체 조 요약을 복사했어요');
@@ -244,7 +245,7 @@
     },
     onChange(el) {
       const s = this.s;
-      if (['lg', 'lf', 'ls'].includes(el.id)) { s[el.id] = el.value; this.paint(); }
+      if (['lg', 'lf', 'ls'].includes(el.id)) { s[el.id] = el.value; s.limit = 30; this.paint(); }
     },
     onResize() { if (this.s && this.s.tab === 'dash' && this.s.data) this.drawTrend(); },
     tick() { if (!$('.sheet-wrap') && !['rq'].includes(document.activeElement.id)) this.reload(); }
