@@ -63,7 +63,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 0; }
 .title-text { min-width: 0; }
-.title-text h1 { margin: 0; font-size: clamp(15.5px, 4.2vw, 20px); line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; }
+.title-text h1 { margin: 0; font-size: clamp(15.5px, 4.2vw, 20px); line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
 .title-text p { margin: 2px 0 0; font-size: 12.5px; color: var(--quiet); }
 .icon-btn { min-width: 44px; min-height: 44px; border-radius: 999px; background: var(--card); display: inline-flex; align-items: center; justify-content: center; }
 
@@ -105,10 +105,12 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .admin-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .admin-sw-btn { min-height: 44px; border-radius: 12px; background: var(--fill); color: var(--quiet); font-size: 13.5px; font-weight: 700; padding: 0 8px; }
 .admin-sw-btn.active { background: var(--key); color: var(--on-key); }
+#btnAdminDash { font-size: 12.5px; line-height: 1.2; }
 
-.tabs { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-radius: 16px; padding: 4px; gap: 2px; }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 2.2fr); background: var(--card); border-radius: 16px; padding: 4px; gap: 2px; }
 .tab-btn { min-height: 44px; border-radius: 12px; font-size: 12.5px; font-weight: 600; color: var(--quiet); display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
 .tab-btn.active { background: var(--key); color: var(--on-key); }
+.tab-btn-dash { font-size: 12px; line-height: 1.15; white-space: normal; padding: 4px 2px; text-align: center; }
 
 .card { background: var(--card); border-radius: var(--radius-card); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ep-bar { display: flex; align-items: center; gap: 8px; }
@@ -368,7 +370,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     </div>
     <div class="admin-switch">
       <button class="admin-sw-btn" type="button" id="btnAdminOwn">내 조 체크 (6조)</button>
-      <button class="admin-sw-btn" type="button" id="btnAdminDash">파트장 대시보드</button>
+      <button class="admin-sw-btn" type="button" id="btnAdminDash">4파트 파트장 대시보드</button>
     </div>
   </section>
 
@@ -400,7 +402,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     <button class="tab-btn" type="button" data-tab="member">조원별</button>
     <button class="tab-btn" type="button" data-tab="matrix">전체표</button>
     <button class="tab-btn" type="button" data-tab="schedule">진도표</button>
-    <button class="tab-btn" type="button" data-tab="dashboard">대시보드</button>
+    <button class="tab-btn tab-btn-dash" type="button" data-tab="dashboard">4파트 파트장 대시보드</button>
   </nav>
 
   <main id="panelRound" class="card">
@@ -515,7 +517,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     </div>
 
     <div class="card">
-      <div class="card-title">전체 요약 <span class="dash-base-tag" id="dashBaseTag">기준 1일차</span></div>
+      <div class="card-title">BBF(블레싱바이블프렌즈) 4기 4파트 파트장 대시보드 · 전체 요약 <span class="dash-base-tag" id="dashBaseTag">기준 1일차</span></div>
       <div class="dash-stats">
         <div class="dash-stat">
           <div class="dash-stat-label">기준 읽기일 완료</div>
@@ -566,7 +568,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       <div class="card-title">조별 데이터 합치기</div>
       <p class="hint-note" id="dashMergeHint">실시간 자동 동기화는 서버/구글시트 연동 시 가능합니다. 지금은 각 기기 브라우저 저장 + JSON 파일 합치기만 지원합니다. 조장님이 <b>내 조 데이터 내보내기(JSON)</b>로 보낸 파일을 파트장님이 <b>조별 데이터 합치기(JSON)</b>로 불러오면 이 브라우저에 저장되어 총 집계에 반영됩니다.</p>
       <p class="hint-note" id="dashExportLabel">지금 선택된 조: 1조 (40401)</p>
-      <p class="hint-note hidden" id="dashAdminNote">관리자 모드(6조 조장 4040600)예요. 위의 보기 전환 버튼으로 6조 조장 화면과 파트장 대시보드를 오가고, 1~11조 조장이 보낸 파일을 모두 합칠 수 있습니다.</p>
+      <p class="hint-note hidden" id="dashAdminNote">관리자 모드(6조 조장 4040600)예요. 위의 보기 전환 버튼으로 6조 조장 화면과 4기 4파트 파트장 대시보드를 오가고, 1~11조 조장이 보낸 파일을 모두 합칠 수 있습니다.</p>
       <div class="action-row">
         <button class="btn btn-fill" type="button" id="btnExportGroupJson">내 조 데이터 내보내기(JSON)</button>
         <button class="btn btn-key" type="button" id="btnImportGroupJson">조별 데이터 합치기(JSON)</button>
@@ -644,6 +646,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 (() => {
   const TOTAL_EP = 151, TOTAL_GROUPS = 11;
   const APP_TITLE = 'BBF(블레싱바이블프렌즈) 4기 성경통독 체크표';
+  const DASH_TITLE = 'BBF(블레싱바이블프렌즈) 4기 4파트 파트장 대시보드';
   const RANGES = [[1,38],[39,76],[77,114],[115,151]];
   const DEFAULT_START = '2027-01-01';
   // 실시간 구글 시트 동기화(Apps Script 웹 앱) — 배포 후 웹 앱 URL(.../exec)을 이 한 줄에 넣고 푸시하면
@@ -936,12 +939,14 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
         return `<button class="group-chip ${g===activeGroup?'active':''}" type="button" data-group="${g}">${g}조</button>`;
       }).join('');
     }
-    document.getElementById('appTitle').textContent = APP_TITLE;
     if (activeTab === 'dashboard') {
-      document.getElementById('appSub').textContent = `파트장 대시보드 · 1~${TOTAL_GROUPS}조 전체 (${DASH_TOTAL_MEMBERS}명 · 1~${TOTAL_EP}일차)`;
+      document.getElementById('appTitle').textContent = DASH_TITLE;
+      document.getElementById('appSub').textContent = `1~${TOTAL_GROUPS}조 전체 (${DASH_TOTAL_MEMBERS}명 · 1~${TOTAL_EP}일차)`;
     } else if (activeTab === 'schedule') {
+      document.getElementById('appTitle').textContent = APP_TITLE;
       document.getElementById('appSub').textContent = `진도표 · 2027-01-01 ~ 2027-05-31 · ${TOTAL_EP}일차`;
     } else {
+      document.getElementById('appTitle').textContent = APP_TITLE;
       document.getElementById('appSub').textContent = `${activeGroup}조 · ${groupPrefix(activeGroup)} (${MEMBERS.length}명 · 1~${TOTAL_EP}일차)`;
     }
   }
@@ -1147,7 +1152,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     document.getElementById('btnAdminDash').classList.toggle('active', dash);
     const tabName = { round: '일차별', member: '조원별', matrix: '전체표', schedule: '진도표' }[activeTab] || '';
     document.getElementById('adminNow').textContent = dash
-      ? '6조 조장 4040600 · 지금 보기: 파트장 대시보드 (1~11조 전체)'
+      ? '6조 조장 4040600 · 지금 보기: 4기 4파트 파트장 대시보드 (1~11조 전체)'
       : `6조 조장 4040600 · 지금 보기: ${activeGroup}조 ${tabName}`;
   }
 
