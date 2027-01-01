@@ -72,6 +72,8 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .chips::-webkit-scrollbar { display: none; }
 .group-chip { min-height: 36px; padding: 0 12px; border-radius: 11px; background: var(--fill); color: var(--quiet); font-size: 13px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
 .group-chip.active { background: var(--key); color: var(--on-key); }
+.locked-group-label { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 11px; background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 800; white-space: nowrap; }
+.locked-group-label .lock-ico { width: 15px; height: 15px; flex-shrink: 0; }
 
 .hero {
   background: radial-gradient(circle at 85% 15%, rgba(74, 222, 155, 0.35), transparent 55%), linear-gradient(135deg, #102A22 0%, #163C31 60%, #0E1F1A 100%);
@@ -369,9 +371,10 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     </div>
   </section>
 
-  <div class="group-strip-card">
-    <span class="group-strip-label">조 선택</span>
+  <div class="group-strip-card" id="groupStripCard">
+    <span class="group-strip-label" id="groupStripLabel">조 선택</span>
     <div class="chips" id="groupChips"></div>
+    <span class="locked-group-label hidden" id="lockedGroupLabel"></span>
   </div>
 
   <section class="hero" id="heroBox">
@@ -823,13 +826,16 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   });
 
   const isChecked = (c, ep) => localStorage.getItem(`m_${c}_${ep}`) === '1';
-  const setChecked = (c, ep, v) => v ? localStorage.setItem(`m_${c}_${ep}`, '1') : localStorage.removeItem(`m_${c}_${ep}`);
+  const setChecked = (c, ep, v) => { if (!isCodeAllowed(c)) return false; v ? localStorage.setItem(`m_${c}_${ep}`, '1') : localStorage.removeItem(`m_${c}_${ep}`); return true; };
   const groupOfCode = code => parseInt(String(code).slice(3, 5), 10);
   // 화면에서 조원을 체크/해제할 때 쓰는 단일 진입점 — 로컬에 즉시 저장(낙관적 업데이트)하고,
   // 실시간 연결이 켜져 있으면 서버로 보낼 전송 큐에 넣는다. (연결 전에는 예전과 100% 동일하게 로컬만 저장)
+  // 조 고정 모드에서는 잠긴 조(LOCKED_GROUP)의 조원 코드가 아니면 저장·전송 모두 차단한다.
   function recordToggle(code, ep, v) {
-    setChecked(code, ep, v);
+    if (!isCodeAllowed(code)) { showToast('내 조 조원만 체크할 수 있어요'); return false; }
+    if (!setChecked(code, ep, v)) return false;
     enqueueSync(groupOfCode(code), code, ep, v);
+    return true;
   }
   const getName = m => (localStorage.getItem(`name_${m.code}`) || '').trim();
   const displayName = m => getName(m) || `조원 ${m.shortNo}`;
@@ -867,6 +873,18 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   const adminOff = qpAdmin === '0' || qpAdmin === 'false' || qpAdmin === 'off' || qpRole === 'member' || qpRole === 'user';
   const isAdmin = !adminOff && (qpAdmin === '1' || qpAdmin === 'true' || qpAdmin === 'on' || qpRole === 'admin');
   const hasUrlGroup = qpGroup >= 1 && qpGroup <= TOTAL_GROUPS;
+  // 조 고정 모드: 유효한 ?g=1~11 링크로 들어왔고 관리자(?admin=1/?role=admin)도 대시보드(?view=dashboard/?g=all)도 아닐 때
+  //  → 그 조만 표시·수정 가능(다른 조 전환 UI 전부 숨김 + 쓰기 이중 안전잠금)
+  const isGroupLocked = hasUrlGroup && !isAdmin && !startInDash;
+  const LOCKED_GROUP = isGroupLocked ? qpGroup : 0;
+  const lockedCodeSet = isGroupLocked ? new Set(buildMembers(LOCKED_GROUP).map(m => m.code)) : null;
+  const groupFromCode = code => parseInt(String(code || '').slice(3, 5), 10);
+  const isGroupAllowed = g => !isGroupLocked || Number(g) === LOCKED_GROUP;
+  const isCodeAllowed = code => {
+    if (!isGroupLocked) return true;
+    const s = String(code || '');
+    return groupFromCode(s) === LOCKED_GROUP && lockedCodeSet.has(s);
+  };
   let activeGroup = hasUrlGroup ? qpGroup : (isAdmin ? ADMIN_GROUP : Math.min(TOTAL_GROUPS, Math.max(1, parseInt(localStorage.getItem('last_group') || '1', 10) || 1)));
   if (isAdmin && !hasUrlGroup) { try { localStorage.setItem('last_group', String(ADMIN_GROUP)); } catch (_) {} }
   let MEMBERS = buildMembers(activeGroup);
@@ -895,10 +913,27 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   const closeSheet = id => document.getElementById(id).classList.remove('open');
 
   function renderGroupStrip() {
-    document.getElementById('groupChips').innerHTML = Array.from({length:TOTAL_GROUPS}, (_,i) => {
-      const g = i + 1;
-      return `<button class="group-chip ${g===activeGroup?'active':''}" type="button" data-group="${g}">${g}조</button>`;
-    }).join('');
+    const chipsEl = document.getElementById('groupChips');
+    const labelEl = document.getElementById('groupStripLabel');
+    const lockedEl = document.getElementById('lockedGroupLabel');
+    if (isGroupLocked) {
+      // URL의 ?g=N 조로 강제 고정 — 다른 조 칩/선택 UI는 만들지도 않는다.
+      activeGroup = LOCKED_GROUP;
+      chipsEl.innerHTML = '';
+      chipsEl.classList.add('hidden');
+      labelEl.classList.add('hidden');
+      lockedEl.classList.remove('hidden');
+      lockedEl.innerHTML = `<svg class="ico lock-ico" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>${activeGroup}조 · ${groupPrefix(activeGroup)}`;
+    } else {
+      chipsEl.classList.remove('hidden');
+      labelEl.classList.remove('hidden');
+      lockedEl.classList.add('hidden');
+      lockedEl.innerHTML = '';
+      chipsEl.innerHTML = Array.from({length:TOTAL_GROUPS}, (_,i) => {
+        const g = i + 1;
+        return `<button class="group-chip ${g===activeGroup?'active':''}" type="button" data-group="${g}">${g}조</button>`;
+      }).join('');
+    }
     if (activeTab === 'dashboard') {
       document.getElementById('appTitle').textContent = '파트장 대시보드';
       document.getElementById('appSub').textContent = `BBF 4기 · 1~${TOTAL_GROUPS}조 전체 (${DASH_TOTAL_MEMBERS}명 · 1~${TOTAL_EP}일차)`;
@@ -1117,12 +1152,13 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   }
 
   function renderAll() {
+    if (isGroupLocked) { activeGroup = LOCKED_GROUP; if (activeTab === 'dashboard') activeTab = 'round'; }
     const isDash = activeTab === 'dashboard';
     const isSched = activeTab === 'schedule';
     const hideTop = isDash || isSched;
     renderAdminBar();
     renderGroupStrip();
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===activeTab));
+    document.querySelectorAll('.tab-btn').forEach(b => { b.classList.toggle('hidden', isGroupLocked && b.dataset.tab === 'dashboard'); b.classList.toggle('active', b.dataset.tab===activeTab); });
     document.getElementById('heroBox').classList.toggle('hidden', hideTop);
     document.getElementById('actionRow').classList.toggle('hidden', hideTop);
     document.getElementById('bottomHint').classList.toggle('hidden', hideTop);
@@ -1253,14 +1289,19 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
   document.getElementById('groupChips').addEventListener('click', e => {
     const b = e.target.closest('[data-group]'); if (!b) return;
-    activeGroup = Number(b.dataset.group);
+    const nextGroup = Number(b.dataset.group);
+    if (!isGroupAllowed(nextGroup)) { showToast('내 조만 볼 수 있어요'); return; }
+    activeGroup = nextGroup;
     localStorage.setItem('last_group', String(activeGroup));
     MEMBERS = buildMembers(activeGroup);
     smCode = null;
     document.getElementById('confirmAllBox').classList.add('hidden');
     renderAll();
   });
-  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => { activeTab = b.dataset.tab; renderAll(); }));
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+    if (isGroupLocked && b.dataset.tab === 'dashboard') { showToast('내 조만 볼 수 있어요'); return; }
+    activeTab = b.dataset.tab; renderAll();
+  }));
   document.getElementById('schedList').addEventListener('click', e => {
     const b = e.target.closest('[data-sched-ep]'); if (!b) return;
     activeEp = Number(b.dataset.schedEp);
@@ -1295,6 +1336,8 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   document.getElementById('confirmAllNo').addEventListener('click', () => { document.getElementById('confirmAllBox').classList.add('hidden'); pendingAllAction = null; });
   document.getElementById('confirmAllYes').addEventListener('click', () => {
     if (pendingAllAction === null) return;
+    // 전체 체크/전체 해제(bulk)도 조 고정 모드에서는 현재 조(LOCKED_GROUP) 조원만 대상으로 한다.
+    if (isGroupLocked && (!isGroupAllowed(activeGroup) || !MEMBERS.every(m => isCodeAllowed(m.code)))) { showToast('내 조 조원만 체크할 수 있어요'); return; }
     for (const m of MEMBERS) recordToggle(m.code, activeEp, pendingAllAction);
     document.getElementById('confirmAllBox').classList.add('hidden');
     showToast(pendingAllAction ? '전체 체크 완료' : '전체 해제 완료');
@@ -1325,6 +1368,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   document.getElementById('smEditName').addEventListener('click', () => { if (smCode) openNameEditor(smCode); });
   document.getElementById('snSave').addEventListener('click', () => {
     if (!editingCode) return;
+    if (!isCodeAllowed(editingCode)) { showToast('내 조 조원만 수정할 수 있어요'); return; }
     localStorage.setItem(`name_${editingCode}`, document.getElementById('snInput').value.trim());
     closeSheet('sheetName'); showToast('이름을 저장했어요'); renderAll(); if (smCode===editingCode) renderMemberSheet();
   });
@@ -1340,7 +1384,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   document.getElementById('epRestBox').addEventListener('click', e => {
     const clearBtn = e.target.closest('#btnClearRest');
     if (clearBtn) {
-      for (const m of MEMBERS) recordToggle(m.code, activeEp, false);
+      for (const m of MEMBERS) { if (!isCodeAllowed(m.code)) continue; recordToggle(m.code, activeEp, false); }
       showToast('주일에 남아 있던 체크를 지웠어요');
       renderAll(); return;
     }
@@ -1460,6 +1504,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   }
 
   function renderDashboard() {
+    if (isGroupLocked) { activeTab = 'round'; renderAll(); return; }
     const baseEp = dashBaseEp;
     const baseInfo = sched(baseEp), baseHoly = !!baseInfo.s;
     const baseReadEp = readingEpAtOrBefore(baseEp);
@@ -1578,6 +1623,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
   function jumpToGroup(g) {
     if (!(g >= 1 && g <= TOTAL_GROUPS)) return;
+    if (!isGroupAllowed(g)) { showToast('내 조만 볼 수 있어요'); return; }
     activeGroup = g;
     localStorage.setItem('last_group', String(g));
     MEMBERS = buildMembers(g);
@@ -1590,6 +1636,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   }
 
   function exportGroupJson(g) {
+    if (!isGroupAllowed(g)) { showToast('내 조 데이터만 내보낼 수 있어요'); return; }
     const members = buildMembers(g).map(m => {
       const done = [];
       for (let ep = 1; ep <= TOTAL_EP; ep++) if (isChecked(m.code, ep)) done.push(ep);
@@ -1609,6 +1656,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   }
 
   function clearGroupLocalData(g) {
+    if (!isGroupAllowed(g)) return;
     const codes = new Set(buildMembers(g).map(m => m.code));
     const removeKeys = [];
     for (let i = 0; i < localStorage.length; i++) {
@@ -1634,11 +1682,12 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
         let g = Number(d.group);
         if (!(g >= 1 && g <= TOTAL_GROUPS) && typeof d.groupCode === 'string' && /^404\d{2}$/.test(d.groupCode)) g = parseInt(d.groupCode.slice(3), 10);
         if (!(g >= 1 && g <= TOTAL_GROUPS)) { results.push(`${f.name}: 조 번호를 알 수 없어 건너뜀`); continue; }
+        if (!isGroupAllowed(g)) { results.push(`${f.name}: 내 조(${LOCKED_GROUP}조) 데이터만 불러올 수 있어 건너뜀`); continue; }
         const validCodes = new Set(buildMembers(g).map(m => m.code));
         clearGroupLocalData(g);
         let applied = 0, checks = 0;
         for (const mm of d.members) {
-          if (!mm || typeof mm.code !== 'string' || !validCodes.has(mm.code)) continue;
+          if (!mm || typeof mm.code !== 'string' || !validCodes.has(mm.code) || !isCodeAllowed(mm.code)) continue;
           applied++;
           if (typeof mm.name === 'string') { const nm = mm.name.trim().slice(0, 20); if (nm) localStorage.setItem(`name_${mm.code}`, nm); }
           if (Array.isArray(mm.done)) {
@@ -1759,6 +1808,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
         if (!it || typeof it.code !== 'string') continue;
         const ep = Number(it.ep);
         if (!(ep >= 1 && ep <= TOTAL_EP)) continue;
+        if (!isCodeAllowed(it.code) || !isGroupAllowed(groupOfCode(it.code))) continue;
         syncPending.set(`${it.code}_${ep}`, { group: groupOfCode(it.code), code: it.code, ep, checked: !!it.checked });
       }
     } catch (_) {}
@@ -1773,7 +1823,9 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   // 체크/해제 한 건을 서버 전송 큐에 넣는다. 0.3초 안에 들어온 변경은 한 요청으로 모아 보낸다.
   function enqueueSync(group, code, ep, checked) {
     if (!syncOn) return;
-    syncPending.set(`${code}_${ep}`, { group: Number(group) || groupOfCode(code), code, ep: Number(ep), checked: !!checked });
+    // 이중 안전잠금: 조 고정 모드에서는 현재 조(LOCKED_GROUP)의 조원 코드만 큐에 넣는다.
+    if (!isCodeAllowed(code) || !isGroupAllowed(groupOfCode(code))) return;
+    syncPending.set(`${code}_${ep}`, { group: groupOfCode(code), code, ep: Number(ep), checked: !!checked });
     saveSyncQueue();
     setSyncStatus('saving');
     clearTimeout(syncState.flushTimer);
@@ -1783,6 +1835,8 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   // 대기 중인 변경을 서버 액션으로 묶는다.
   //  · 조+일차 전체(조원 수만큼)면 bulk 1회, 1건이면 toggle, 나머지는 batch 1회
   function buildSyncRequests(entries) {
+    // 이중 안전잠금: 잠긴 조 밖의 항목은 요청으로 만들지 않는다.
+    entries = entries.filter(e => e && isCodeAllowed(e.code) && isGroupAllowed(e.group) && isGroupAllowed(groupOfCode(e.code)));
     const byGroupEp = new Map();
     for (const e of entries) {
       const k = `${e.group}_${e.ep}`;
@@ -1808,7 +1862,19 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     return reqs;
   }
 
+  // 이중 안전잠금: 구글 시트로 나가는 모든 POST(toggle·bulk·batch)를 보내기 직전에 한 번 더 검증한다.
+  function syncPayloadAllowed(payload) {
+    if (!isGroupLocked) return true;
+    if (!payload || typeof payload !== 'object') return false;
+    const action = String(payload.action || '');
+    if (action === 'toggle') return isGroupAllowed(payload.group) && isCodeAllowed(payload.code) && isGroupAllowed(groupOfCode(payload.code));
+    if (action === 'bulk') return isGroupAllowed(payload.group) && Array.isArray(payload.items) && payload.items.length > 0 && payload.items.every(it => it && isCodeAllowed(it.code));
+    if (action === 'batch') return Array.isArray(payload.entries) && payload.entries.length > 0 && payload.entries.every(e => e && isGroupAllowed(e.group) && isCodeAllowed(e.code) && isGroupAllowed(groupOfCode(e.code)));
+    return false;
+  }
+
   async function syncPostJson(payload) {
+    if (!syncPayloadAllowed(payload)) { const err = new Error('내 조 데이터만 저장할 수 있어요'); err.groupBlocked = true; throw err; }
     const res = await fetch(syncUrl, {
       method: 'POST',
       redirect: 'follow',
@@ -1828,7 +1894,15 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     if (!syncOn || syncState.inflight) return false;
     if (!syncPending.size) { if (syncState.status === 'saving') setSyncStatus(navigator.onLine === false ? 'offline' : 'ok'); return true; }
     const sent = Array.from(syncPending.values());
-    const reqs = buildSyncRequests(sent);
+    // 잠긴 조 밖의 대기 항목은 보내지 않고 버린다(화면·로컬 데이터는 그대로 두다).
+    for (const e of sent) { if (!isCodeAllowed(e.code) || !isGroupAllowed(e.group)) syncPending.delete(`${e.code}_${e.ep}`); }
+    const allowedSent = sent.filter(e => isCodeAllowed(e.code) && isGroupAllowed(e.group));
+    if (!allowedSent.length) {
+      saveSyncQueue(); syncState.inflight = false;
+      setSyncStatus(navigator.onLine === false ? 'offline' : 'ok');
+      return true;
+    }
+    const reqs = buildSyncRequests(allowedSent);
     syncState.inflight = true;
     setSyncStatus('saving');
     try {
@@ -1837,7 +1911,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
         if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || '저장 응답 오류');
       }
       // 보내는 동안 같은 항목을 다시 바꿨으면 그 최신 변경은 큐에 남긴다
-      for (const e of sent) {
+      for (const e of allowedSent) {
         const k = `${e.code}_${e.ep}`;
         const cur = syncPending.get(k);
         if (cur && cur.checked === e.checked) syncPending.delete(k);
@@ -1881,9 +1955,12 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   // 이 기기에 처음 연결할 때 한 번: 기기에만 있던 체크를 서버로 올려 합친다(조장 기기에 있던 기록 보호).
   // 실패하면 -1을 돌려주고 서버 데이터로 덮어쓰지 않는다.
   async function seedLocalToServer() {
+    // 조 고정 모드에서는 이 기기에만 있던 체크도 현재 조(LOCKED_GROUP) 것만 서버로 올린다.
+    const seedGroups = isGroupLocked ? [LOCKED_GROUP] : Array.from({ length: TOTAL_GROUPS }, (_, i) => i + 1);
     const entries = [];
-    for (let g = 1; g <= TOTAL_GROUPS; g++) {
+    for (const g of seedGroups) {
       for (const m of buildMembers(g)) {
+        if (!isCodeAllowed(m.code)) continue;
         for (let ep = 1; ep <= TOTAL_EP; ep++) {
           if (isChecked(m.code, ep)) entries.push({ group: g, code: m.code, ep, checked: true });
         }
@@ -1909,8 +1986,11 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   // 서버 현황(checks)을 로컬에 반영. 아직 못 올린 내 변경(syncPending)은 건드리지 않는다.
   function applyServerChecks(checks) {
     let changed = false;
-    for (let g = 1; g <= TOTAL_GROUPS; g++) {
+    // 조 고정 모드에서는 현재 조(LOCKED_GROUP)의 데이터만 이 기기에 받는다.
+    const pullGroups = isGroupLocked ? [LOCKED_GROUP] : Array.from({ length: TOTAL_GROUPS }, (_, i) => i + 1);
+    for (const g of pullGroups) {
       for (const m of buildMembers(g)) {
+        if (!isCodeAllowed(m.code)) continue;
         const raw = checks && Array.isArray(checks[m.code]) ? checks[m.code] : [];
         const onSet = new Set();
         for (const epVal of raw) { const ep = Number(epVal); if (Number.isInteger(ep) && ep >= 1 && ep <= TOTAL_EP) onSet.add(ep); }
