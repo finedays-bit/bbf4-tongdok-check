@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BBF 4기 성경통독 인증</title>
+<style>
+:root {
+  --ground: #F5F6F8;
+  --card: #FFFFFF;
+  --fill: #F0F2F5;
+  --text: #111214;
+  --quiet: #646A73;
+  --faint: #989FA9;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --green: #147D55;
+  --green-soft: rgba(20, 125, 85, 0.12);
+  --red: #C62828;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  --radius-card: 20px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgba(255, 255, 255, 0.08);
+    --text: #F4F5F7;
+    --quiet: #B0B5C0;
+    --faint: #777D89;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --green: #4ADE9B;
+    --green-soft: rgba(74, 222, 155, 0.16);
+    --red: #F87171;
+    --shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+  }
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--ground); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  -webkit-tap-highlight-color: transparent;
+}
+.app {
+  max-width: 960px; margin: 0 auto;
+  padding: 14px 14px calc(32px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 12px;
+}
+@media (min-width: 720px) { .app { padding: 20px 24px 40px; gap: 16px; } }
+button, input, textarea { font: inherit; color: inherit; border: 0; background: none; appearance: none; -webkit-appearance: none; }
+button { cursor: pointer; transition: transform 120ms ease-out, background-color 140ms ease-out; }
+button:active { transform: scale(0.97); }
+input:focus { outline: 2px solid var(--key); outline-offset: -2px; }
+svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 0; }
+.title-text h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.title-text p { margin: 2px 0 0; font-size: 12.5px; color: var(--quiet); }
+.icon-btn { min-width: 44px; min-height: 44px; border-radius: 999px; background: var(--card); display: inline-flex; align-items: center; justify-content: center; }
+
+.group-strip-card { background: var(--card); border-radius: 16px; padding: 6px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.group-strip-label { font-size: 12px; font-weight: 600; color: var(--quiet); padding: 0 4px 0 8px; white-space: nowrap; flex-shrink: 0; }
+.chips { display: flex; align-items: center; gap: 6px; overflow-x: auto; min-width: 0; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.group-chip { min-height: 36px; padding: 0 12px; border-radius: 11px; background: var(--fill); color: var(--quiet); font-size: 13px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+.group-chip.active { background: var(--key); color: var(--on-key); }
+
+.hero {
+  background: radial-gradient(circle at 85% 15%, rgba(74, 222, 155, 0.35), transparent 55%), linear-gradient(135deg, #102A22 0%, #163C31 60%, #0E1F1A 100%);
+  border-radius: var(--radius-card); padding: 18px 18px 16px; color: #FFFFFF;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.hero-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.hero-figure { font-size: 38px; font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; }
+.hero-figure .unit { font-size: 21px; font-weight: 500; color: rgba(255,255,255,0.72); margin-left: 3px; }
+.hero-sub { font-size: 13px; color: rgba(255,255,255,0.78); margin-top: 4px; }
+.hero-badge { background: rgba(255,255,255,0.14); border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.hero-bar-wrap { display: flex; flex-direction: column; gap: 7px; }
+.hero-bar-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.22); overflow: hidden; }
+.hero-bar-fill { height: 100%; border-radius: 999px; background: #FFFFFF; width: 0%; transition: width 200ms ease-out; }
+.hero-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: rgba(255,255,255,0.76); }
+
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border-radius: 16px; padding: 4px; gap: 4px; }
+.tab-btn { min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 600; color: var(--quiet); display: flex; align-items: center; justify-content: center; gap: 5px; }
+.tab-btn.active { background: var(--key); color: var(--on-key); }
+
+.card { background: var(--card); border-radius: var(--radius-card); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ep-bar { display: flex; align-items: center; gap: 8px; }
+.ep-nav-btn { min-width: 44px; min-height: 44px; border-radius: 12px; background: var(--fill); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ep-select-btn { flex: 1; min-height: 44px; border-radius: 12px; background: var(--fill); font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.chip { min-height: 36px; padding: 0 13px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 13px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+.chip.active { background: var(--key); color: var(--on-key); }
+.text-btn { min-height: 36px; padding: 0 10px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--quiet); display: inline-flex; align-items: center; gap: 4px; }
+
+.search-wrap { position: relative; display: flex; align-items: center; }
+.search-wrap .ico { position: absolute; left: 12px; color: var(--faint); width: 17px; height: 17px; pointer-events: none; }
+.search-input { width: 100%; min-height: 44px; border-radius: 12px; background: var(--fill); padding: 0 14px 0 38px; font-size: 14px; }
+.search-input::placeholder { color: var(--faint); }
+
+.member-list { display: flex; flex-direction: column; gap: 2px; }
+@media (min-width: 720px) { .member-list.grid-wide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; } }
+.member-row { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 8px; border-radius: 14px; width: 100%; text-align: left; }
+.member-row:active { background: var(--fill); transform: scale(0.985); }
+.member-row.checked { background: var(--green-soft); }
+.check-box { width: 24px; height: 24px; border-radius: 8px; border: 1.5px solid var(--quiet); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.member-row.checked .check-box { background: var(--green); border-color: var(--green); color: #FFFFFF; }
+@media (prefers-color-scheme: dark) { .member-row.checked .check-box { color: #0B1912; } }
+.check-box .ico { width: 15px; height: 15px; opacity: 0; transform: scale(0.6); transition: opacity 140ms, transform 140ms; }
+.member-row.checked .check-box .ico { opacity: 1; transform: scale(1); }
+.m-info { flex: 1; min-width: 0; }
+.m-line1 { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.m-code { font-size: 12.5px; font-weight: 500; color: var(--quiet); flex-shrink: 0; }
+.m-name { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-name.empty { color: var(--faint); font-weight: 500; }
+.m-role { font-size: 11.5px; font-weight: 600; color: var(--green); flex-shrink: 0; }
+.m-count { font-size: 12.5px; color: var(--quiet); white-space: nowrap; }
+.m-edit-btn { min-width: 40px; min-height: 40px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--faint); flex-shrink: 0; }
+
+.stat-row { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px; border-radius: 14px; width: 100%; text-align: left; }
+.stat-row:active { background: var(--fill); }
+.stat-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.stat-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.stat-right { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.stat-right span { color: var(--quiet); font-weight: 500; }
+.bar-track { width: 100%; height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; background: var(--green); transition: width 200ms ease-out; }
+
+.matrix-wrap { overflow-x: auto; min-width: 0; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+.matrix { border-collapse: separate; border-spacing: 3px; width: max-content; }
+.matrix th { font-size: 11px; font-weight: 600; color: var(--quiet); padding: 4px 2px; text-align: center; min-width: 28px; }
+.matrix th.sticky-col, .matrix td.sticky-col { position: sticky; left: 0; z-index: 2; background: var(--card); text-align: left; padding-right: 8px; min-width: 96px; max-width: 110px; }
+.matrix td.sticky-col .st-name { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.matrix td.sticky-col .st-code { font-size: 10.5px; color: var(--quiet); display: block; }
+.mx-cell { width: 28px; height: 28px; border-radius: 7px; background: var(--fill); display: inline-flex; align-items: center; justify-content: center; padding: 0; color: transparent; }
+.mx-cell.on { background: var(--green); color: #FFFFFF; }
+@media (prefers-color-scheme: dark) { .mx-cell.on { color: #0B1912; } }
+.mx-cell .ico { width: 13px; height: 13px; }
+.matrix th.sum-col, .matrix td.sum-col { padding-left: 8px; font-size: 12px; font-weight: 600; color: var(--quiet); text-align: right; white-space: nowrap; }
+
+.action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { flex: 1; min-width: 140px; min-height: 46px; border-radius: 14px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; text-decoration: none; }
+.btn-fill { background: var(--fill); color: var(--text); }
+.btn-key { background: var(--key); color: var(--on-key); }
+.empty-msg { text-align: center; padding: 28px 12px; color: var(--quiet); font-size: 14px; }
+.hint-note { font-size: 12.5px; color: var(--quiet); line-height: 1.45; margin: 0; }
+
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: flex-end; justify-content: center; z-index: 100; padding: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+@media (min-width: 640px) { .overlay { align-items: center; } }
+.overlay.open { display: flex; }
+.sheet { width: 100%; max-width: 480px; max-height: 85vh; background: var(--card); border-radius: 24px; box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sheet-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.sheet-body { overflow-y: auto; display: flex; flex-direction: column; gap: 12px; min-height: 0; -webkit-overflow-scrolling: touch; }
+.field-label { font-size: 13px; font-weight: 600; color: var(--quiet); margin-bottom: 6px; display: block; }
+.field-input { width: 100%; min-height: 46px; border-radius: 12px; background: var(--fill); padding: 0 14px; font-size: 15px; }
+.ep-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.ep-tile { min-height: 44px; border-radius: 11px; background: var(--fill); font-size: 13.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.1; }
+.ep-tile .ep-sub { font-size: 10px; font-weight: 500; color: var(--quiet); }
+.ep-tile.done { background: var(--green-soft); color: var(--green); }
+.ep-tile.current { background: var(--key); color: var(--on-key); }
+.ep-tile.current .ep-sub { color: var(--on-key); opacity: 0.78; }
+.ep-tile.checked { background: var(--green); color: #FFFFFF; }
+@media (prefers-color-scheme: dark) { .ep-tile.checked { color: #0B1912; } }
+
+.inline-confirm { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--fill); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.inline-confirm-btns { display: flex; gap: 6px; }
+.mini-btn { min-height: 34px; padding: 0 12px; border-radius: 9px; font-size: 12.5px; font-weight: 600; background: var(--card); }
+.mini-btn.primary { background: var(--key); color: var(--on-key); }
+.mini-btn.danger { background: var(--red); color: #FFFFFF; }
+.toast { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(16px); background: var(--key); color: var(--on-key); padding: 10px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 160ms, transform 160ms; z-index: 200; white-space: nowrap; box-shadow: var(--shadow); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="title-text">
+      <h1 id="appTitle">1조 성경통독 인증</h1>
+      <p id="appSub">BBF 4기 · 40401 (20명 · 1~150회차)</p>
+    </div>
+    <button class="icon-btn" id="btnCopyTop" type="button" aria-label="카톡 현황 복사">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+    </button>
+  </header>
+
+  <div class="group-strip-card">
+    <span class="group-strip-label">조 선택</span>
+    <div class="chips" id="groupChips"></div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="hero-figure" id="heroCount">0<span class="unit">/ 20명</span></div>
+        <div class="hero-sub" id="heroSub">1회차 인증 완료</div>
+      </div>
+      <div class="hero-badge" id="heroPct">0%</div>
+    </div>
+    <div class="hero-bar-wrap">
+      <div class="hero-bar-track"><div class="hero-bar-fill" id="heroBar"></div></div>
+      <div class="hero-meta">
+        <span id="heroTotal">전체 누적 0 / 3,000건 (0%)</span>
+        <span id="heroRemain">미인증 20명</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" type="button" data-tab="round">회차별</button>
+    <button class="tab-btn" type="button" data-tab="member">조원별</button>
+    <button class="tab-btn" type="button" data-tab="matrix">전체표</button>
+  </nav>
+
+  <main id="panelRound" class="card">
+    <div class="ep-bar">
+      <button class="ep-nav-btn" type="button" id="epPrev" aria-label="이전 회차">
+        <svg class="ico" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="ep-select-btn" type="button" id="epPickerBtn">
+        <span id="epLabel">1회차</span>
+        <svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <button class="ep-nav-btn" type="button" id="epNext" aria-label="다음 회차">
+        <svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="chips">
+        <button class="chip active" type="button" data-filter="all">전체 20</button>
+        <button class="chip" type="button" data-filter="todo">미인증</button>
+        <button class="chip" type="button" data-filter="done">인증</button>
+      </div>
+      <button class="text-btn" type="button" id="btnToggleAll">전체 체크</button>
+    </div>
+
+    <div id="confirmAllBox" class="inline-confirm hidden">
+      <span id="confirmAllText">이 회차를 모두 체크할까요?</span>
+      <div class="inline-confirm-btns">
+        <button class="mini-btn" type="button" id="confirmAllNo">취소</button>
+        <button class="mini-btn primary" type="button" id="confirmAllYes">확인</button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input class="search-input" id="searchInput" type="search" placeholder="이름 또는 뒷자리(예: 05) 검색">
+    </div>
+    <div class="member-list grid-wide" id="memberList"></div>
+  </main>
+
+  <section id="panelMember" class="card hidden">
+    <div class="toolbar">
+      <span style="font-size:14px;font-weight:600;">조원을 누르면 1~150회차를 한 번에 체크해요</span>
+      <button class="text-btn" type="button" id="btnSortMember">번호순</button>
+    </div>
+    <div class="member-list" id="memberStatList"></div>
+  </section>
+
+  <section id="panelMatrix" class="card hidden">
+    <div class="toolbar">
+      <div class="chips" id="matrixRangeChips">
+        <button class="chip active" type="button" data-range="0">1~40</button>
+        <button class="chip" type="button" data-range="1">41~80</button>
+        <button class="chip" type="button" data-range="2">81~115</button>
+        <button class="chip" type="button" data-range="3">116~150</button>
+      </div>
+    </div>
+    <p class="hint-note">표가 넓으면 오른쪽으로 밀어서 보세요. 칸을 눌러 바로 체크할 수 있어요.</p>
+    <div class="matrix-wrap"><table class="matrix" id="matrixTable"></table></div>
+  </section>
+
+  <section class="action-row">
+    <button class="btn btn-key" type="button" id="btnCopyStatus">현재 회차 카톡 복사</button>
+    <a class="btn btn-fill" id="btnExportCsv" href="#" download="bbf4-40401-성경통독-인증현황.csv">엑셀(CSV) 저장</a>
+  </section>
+  <p class="hint-note" style="text-align:center;">입력한 이름과 체크 내역은 이 기기 브라우저에 자동 저장됩니다. (백업은 CSV 저장)</p>
+</div>
+
+<div class="overlay" id="sheetEp">
+  <div class="sheet">
+    <div class="sheet-head"><h2>회차 이동 (1~150)</h2><button class="icon-btn" type="button" data-close="sheetEp"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="chips" id="epRangeChips">
+      <button class="chip active" type="button" data-er="0">1~40</button>
+      <button class="chip" type="button" data-er="1">41~80</button>
+      <button class="chip" type="button" data-er="2">81~115</button>
+      <button class="chip" type="button" data-er="3">116~150</button>
+    </div>
+    <div class="sheet-body"><div class="ep-grid" id="epGrid"></div></div>
+  </div>
+</div>
+
+<div class="overlay" id="sheetMember">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="smTitle">조원</h2><button class="icon-btn" type="button" data-close="sheetMember"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <span id="smStat" style="font-size:13.5px;color:var(--quiet);">0 / 150회차 완료</span>
+      <button class="text-btn" type="button" id="smEditName">이름 수정</button>
+    </div>
+    <div class="chips" id="smRangeChips">
+      <button class="chip active" type="button" data-sr="0">1~40</button>
+      <button class="chip" type="button" data-sr="1">41~80</button>
+      <button class="chip" type="button" data-sr="2">81~115</button>
+      <button class="chip" type="button" data-sr="3">116~150</button>
+      <button class="chip" type="button" data-sr="all">전체</button>
+    </div>
+    <div class="sheet-body"><div class="ep-grid" id="smGrid"></div></div>
+  </div>
+</div>
+
+<div class="overlay" id="sheetName">
+  <div class="sheet">
+    <div class="sheet-head"><h2>이름 입력</h2><button class="icon-btn" type="button" data-close="sheetName"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div>
+      <label class="field-label" for="snInput" id="snLabel">고유번호</label>
+      <input class="field-input" id="snInput" type="text" placeholder="이름을 입력하세요" maxlength="20">
+    </div>
+    <div class="action-row">
+      <button class="btn btn-fill" type="button" data-close="sheetName">취소</button>
+      <button class="btn btn-key" type="button" id="snSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="sheetCopy">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="scTitle">카톡 공유용 현황</h2><button class="icon-btn" type="button" data-close="sheetCopy"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <p class="hint-note">아래 문구를 길게 눌러 복사하거나 '전체 선택' 후 복사하세요.</p>
+    <textarea id="scText" readonly rows="8" style="width:100%;border-radius:12px;background:var(--fill);padding:12px 14px;font-size:14px;line-height:1.5;color:var(--text);resize:none;"></textarea>
+    <div class="action-row">
+      <button class="btn btn-fill" type="button" data-close="sheetCopy">닫기</button>
+      <button class="btn btn-key" type="button" id="scSelectAll">전체 선택</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const TOTAL_EP = 150, TOTAL_GROUPS = 11;
+  const RANGES = [[1,40],[41,80],[81,115],[116,150]];
+  const CHECK_SVG = '<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+  const PENCIL_SVG = '<svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  const CHEV_R_SVG = '<svg class="ico" viewBox="0 0 24 24" style="width:17px;height:17px;color:var(--faint)"><polyline points="9 18 15 12 9 6"/></svg>';
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const groupPrefix = g => `404${String(g).padStart(2,'0')}`;
+  const buildMembers = g => Array.from({length:20}, (_,i) => ({
+    code: `${groupPrefix(g)}${String(i).padStart(2,'0')}`,
+    shortNo: String(i).padStart(2,'0'),
+    role: i === 0 ? '조장' : ''
+  }));
+
+  const isChecked = (c, ep) => localStorage.getItem(`m_${c}_${ep}`) === '1';
+  const setChecked = (c, ep, v) => v ? localStorage.setItem(`m_${c}_${ep}`, '1') : localStorage.removeItem(`m_${c}_${ep}`);
+  const getName = m => (localStorage.getItem(`name_${m.code}`) || '').trim();
+  const displayName = m => getName(m) || `조원 ${m.shortNo}`;
+  const memberDone = c => { let n = 0; for (let e=1; e<=TOTAL_EP; e++) if (isChecked(c,e)) n++; return n; };
+  const epDone = ep => MEMBERS.reduce((a,m) => a + (isChecked(m.code,ep)?1:0), 0);
+  const totalDone = () => MEMBERS.reduce((a,m) => a + memberDone(m.code), 0);
+
+  const qpGroup = parseInt(new URLSearchParams(location.search).get('g') || '', 10);
+  let activeGroup = (qpGroup >= 1 && qpGroup <= TOTAL_GROUPS) ? qpGroup : Math.min(TOTAL_GROUPS, Math.max(1, parseInt(localStorage.getItem('last_group') || '1', 10) || 1));
+  let MEMBERS = buildMembers(activeGroup);
+  let activeTab = 'round', activeEp = 1, activeFilter = 'all', searchQuery = '', sortMode = 'code';
+  let matrixRangeIdx = 0, epRangeIdx = 0, smCode = null, smRange = '0', editingCode = null, pendingAllAction = null;
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+  const openSheet = id => document.getElementById(id).classList.add('open');
+  const closeSheet = id => document.getElementById(id).classList.remove('open');
+
+  function renderGroupStrip() {
+    document.getElementById('groupChips').innerHTML = Array.from({length:TOTAL_GROUPS}, (_,i) => {
+      const g = i + 1;
+      return `<button class="group-chip ${g===activeGroup?'active':''}" type="button" data-group="${g}">${g}조</button>`;
+    }).join('');
+    document.getElementById('appTitle').textContent = `${activeGroup}조 성경통독 인증`;
+    document.getElementById('appSub').textContent = `BBF 4기 · ${groupPrefix(activeGroup)} (20명 · 1~${TOTAL_EP}회차)`;
+  }
+
+  function renderHero() {
+    const done = epDone(activeEp), pct = Math.round(done / MEMBERS.length * 100);
+    const total = totalDone(), max = MEMBERS.length * TOTAL_EP;
+    const tpct = (total / max * 100).toFixed(1).replace(/\.0$/, '');
+    document.getElementById('heroCount').innerHTML = `${done}<span class="unit">/ ${MEMBERS.length}명</span>`;
+    document.getElementById('heroSub').textContent = `${activeEp}회차 인증 완료`;
+    document.getElementById('heroPct').textContent = `${pct}%`;
+    document.getElementById('heroBar').style.width = `${pct}%`;
+    document.getElementById('heroTotal').textContent = `전체 누적 ${total.toLocaleString()} / ${max.toLocaleString()}건 (${tpct}%)`;
+    document.getElementById('heroRemain').textContent = `미인증 ${MEMBERS.length - done}명`;
+  }
+
+  function renderRound() {
+    document.getElementById('epLabel').textContent = `${activeEp}회차`;
+    document.getElementById('epPrev').disabled = activeEp <= 1;
+    document.getElementById('epNext').disabled = activeEp >= TOTAL_EP;
+    document.getElementById('epPrev').style.opacity = activeEp <= 1 ? '0.35' : '1';
+    document.getElementById('epNext').style.opacity = activeEp >= TOTAL_EP ? '0.35' : '1';
+    document.getElementById('btnToggleAll').textContent = epDone(activeEp) === MEMBERS.length ? '전체 해제' : '전체 체크';
+    const q = searchQuery.trim().toLowerCase();
+    const list = MEMBERS.filter(m => {
+      const ch = isChecked(m.code, activeEp);
+      if (activeFilter === 'todo' && ch) return false;
+      if (activeFilter === 'done' && !ch) return false;
+      return !q || getName(m).toLowerCase().includes(q) || m.code.includes(q) || m.shortNo.includes(q);
+    });
+    const el = document.getElementById('memberList');
+    if (!list.length) { el.innerHTML = `<div class="empty-msg">${activeFilter==='todo'?'모든 조원이 인증을 마쳤어요!':'해당하는 조원이 없어요.'}</div>`; return; }
+    el.innerHTML = list.map(m => {
+      const ch = isChecked(m.code, activeEp), nm = getName(m);
+      return `<div class="member-row ${ch?'checked':''}" role="button" data-toggle="${m.code}">
+        <span class="check-box">${CHECK_SVG}</span>
+        <div class="m-info"><div class="m-line1">
+          <span class="m-code">${m.code}</span>
+          <span class="m-name ${nm?'':'empty'}">${esc(nm||'이름 미입력')}</span>
+          ${m.role?`<span class="m-role">${m.role}</span>`:''}
+        </div></div>
+        <span class="m-count">${memberDone(m.code)}/${TOTAL_EP}</span>
+        <button class="m-edit-btn" type="button" data-edit="${m.code}" aria-label="이름 수정">${PENCIL_SVG}</button>
+      </div>`;
+    }).join('');
+  }
+
+  function renderMembers() {
+    const items = MEMBERS.map(m => ({m, c: memberDone(m.code)}));
+    if (sortMode === 'desc') items.sort((a,b) => b.c - a.c || a.m.code.localeCompare(b.m.code));
+    if (sortMode === 'asc') items.sort((a,b) => a.c - b.c || a.m.code.localeCompare(b.m.code));
+    document.getElementById('btnSortMember').textContent = {code:'번호순',desc:'많은순',asc:'적은순'}[sortMode];
+    document.getElementById('memberStatList').innerHTML = items.map(({m,c}) => {
+      const pct = Math.round(c / TOTAL_EP * 100), nm = getName(m);
+      return `<button class="stat-row" type="button" data-open-member="${m.code}">
+        <div class="stat-main">
+          <div class="stat-top">
+            <div class="m-line1"><span class="m-code">${m.code}</span><span class="m-name ${nm?'':'empty'}">${esc(nm||'이름 미입력')}</span>${m.role?`<span class="m-role">${m.role}</span>`:''}</div>
+            <span class="stat-right">${c}<span>/${TOTAL_EP} (${pct}%)</span></span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>${CHEV_R_SVG}
+      </button>`;
+    }).join('');
+  }
+
+  function renderMatrix() {
+    document.querySelectorAll('#matrixRangeChips .chip').forEach(b => b.classList.toggle('active', Number(b.dataset.range)===matrixRangeIdx));
+    const [s, e] = RANGES[matrixRangeIdx];
+    const eps = Array.from({length: e-s+1}, (_,i) => s+i);
+    let h = '<thead><tr><th class="sticky-col">조원</th>' + eps.map(ep => `<th>${ep}</th>`).join('') + '<th class="sum-col">누적</th></tr></thead><tbody>';
+    for (const m of MEMBERS) {
+      h += `<tr><td class="sticky-col"><span class="st-name">${esc(getName(m)||`조원 ${m.shortNo}`)}</span><span class="st-code">${m.code}</span></td>`;
+      h += eps.map(ep => {
+        const on = isChecked(m.code, ep);
+        return `<td><button class="mx-cell ${on?'on':''}" type="button" data-mx="${m.code}:${ep}">${CHECK_SVG}</button></td>`;
+      }).join('');
+      h += `<td class="sum-col">${memberDone(m.code)}</td></tr>`;
+    }
+    document.getElementById('matrixTable').innerHTML = h + '</tbody>';
+  }
+
+  function updateCsvLink() {
+    const rows = [['고유번호','이름',...Array.from({length:TOTAL_EP},(_,i)=>`${i+1}회차`),'총계']];
+    for (const m of MEMBERS) {
+      let sum = 0; const r = [m.code, getName(m)];
+      for (let ep=1; ep<=TOTAL_EP; ep++) { const on = isChecked(m.code,ep); if (on) sum++; r.push(on?'O':''); }
+      r.push(String(sum)); rows.push(r);
+    }
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+    const a = document.getElementById('btnExportCsv');
+    a.setAttribute('download', `bbf4-${groupPrefix(activeGroup)}-성경통독-인증현황.csv`);
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  }
+
+  function renderAll() {
+    renderGroupStrip();
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===activeTab));
+    document.getElementById('panelRound').classList.toggle('hidden', activeTab!=='round');
+    document.getElementById('panelMember').classList.toggle('hidden', activeTab!=='member');
+    document.getElementById('panelMatrix').classList.toggle('hidden', activeTab!=='matrix');
+    renderHero();
+    if (activeTab==='round') renderRound(); else if (activeTab==='member') renderMembers(); else renderMatrix();
+    updateCsvLink();
+  }
+
+  function openCopySheet() {
+    const done = [], todo = [];
+    for (const m of MEMBERS) (isChecked(m.code,activeEp)?done:todo).push(`${m.shortNo} ${displayName(m)}`);
+    document.getElementById('scTitle').textContent = `${activeGroup}조 · ${activeEp}회차 현황`;
+    document.getElementById('scText').value = [
+      `[BBF 4기 ${activeGroup}조(${groupPrefix(activeGroup)}) ${activeEp}회차 통독 현황]`,
+      `인증 ${done.length} / ${MEMBERS.length}명`, '',
+      done.length ? `완료: ${done.join(', ')}` : '완료: 없음',
+      todo.length ? `미인증: ${todo.join(', ')}` : '전원 완료!'
+    ].join('\n');
+    openSheet('sheetCopy');
+  }
+
+  function renderEpPicker() {
+    document.querySelectorAll('#epRangeChips .chip').forEach(b => b.classList.toggle('active', Number(b.dataset.er)===epRangeIdx));
+    const [s, e] = RANGES[epRangeIdx];
+    let h = '';
+    for (let ep=s; ep<=e; ep++) {
+      const d = epDone(ep);
+      h += `<button class="ep-tile ${ep===activeEp?'current':(d===MEMBERS.length?'done':'')}" type="button" data-pick-ep="${ep}"><span>${ep}</span><span class="ep-sub">${d}/${MEMBERS.length}</span></button>`;
+    }
+    document.getElementById('epGrid').innerHTML = h;
+  }
+
+  function renderMemberSheet() {
+    const m = MEMBERS.find(x => x.code===smCode); if (!m) return;
+    document.getElementById('smTitle').textContent = `${m.code} ${displayName(m)}`;
+    const c = memberDone(m.code);
+    document.getElementById('smStat').textContent = `${c} / ${TOTAL_EP}회차 완료 (${Math.round(c/TOTAL_EP*100)}%)`;
+    document.querySelectorAll('#smRangeChips .chip').forEach(b => b.classList.toggle('active', b.dataset.sr===smRange));
+    const [s, e] = smRange==='all' ? [1, TOTAL_EP] : RANGES[Number(smRange)];
+    let h = '';
+    for (let ep=s; ep<=e; ep++) h += `<button class="ep-tile ${isChecked(m.code,ep)?'checked':''}" type="button" data-sm-ep="${ep}"><span>${ep}</span></button>`;
+    document.getElementById('smGrid').innerHTML = h;
+  }
+
+  function openNameEditor(code) {
+    const m = MEMBERS.find(x => x.code===code); if (!m) return;
+    editingCode = code;
+    document.getElementById('snLabel').textContent = `고유번호 ${code}`;
+    document.getElementById('snInput').value = getName(m);
+    openSheet('sheetName');
+    setTimeout(() => document.getElementById('snInput').focus(), 80);
+  }
+
+  document.getElementById('groupChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-group]'); if (!b) return;
+    activeGroup = Number(b.dataset.group);
+    localStorage.setItem('last_group', String(activeGroup));
+    MEMBERS = buildMembers(activeGroup);
+    smCode = null;
+    document.getElementById('confirmAllBox').classList.add('hidden');
+    renderAll();
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => { activeTab = b.dataset.tab; renderAll(); }));
+  document.getElementById('epPrev').addEventListener('click', () => { if (activeEp>1) { activeEp--; renderAll(); } });
+  document.getElementById('epNext').addEventListener('click', () => { if (activeEp<TOTAL_EP) { activeEp++; renderAll(); } });
+  document.getElementById('epPickerBtn').addEventListener('click', () => { epRangeIdx = Math.max(0, RANGES.findIndex(([s,e])=>activeEp>=s&&activeEp<=e)); renderEpPicker(); openSheet('sheetEp'); });
+  document.querySelectorAll('#epRangeChips .chip').forEach(b => b.addEventListener('click', () => { epRangeIdx = Number(b.dataset.er); renderEpPicker(); }));
+  document.getElementById('epGrid').addEventListener('click', e => { const t = e.target.closest('[data-pick-ep]'); if (!t) return; activeEp = Number(t.dataset.pickEp); closeSheet('sheetEp'); renderAll(); });
+  document.querySelectorAll('#panelRound [data-filter]').forEach(b => b.addEventListener('click', () => { activeFilter = b.dataset.filter; document.querySelectorAll('#panelRound [data-filter]').forEach(x=>x.classList.toggle('active',x===b)); renderRound(); }));
+  document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; renderRound(); });
+  document.getElementById('btnToggleAll').addEventListener('click', () => {
+    const allDone = epDone(activeEp) === MEMBERS.length;
+    pendingAllAction = !allDone;
+    document.getElementById('confirmAllText').textContent = allDone ? `${activeEp}회차 전체 체크를 해제할까요?` : `${activeEp}회차 20명을 모두 인증 체크할까요?`;
+    document.getElementById('confirmAllYes').className = allDone ? 'mini-btn danger' : 'mini-btn primary';
+    document.getElementById('confirmAllBox').classList.remove('hidden');
+  });
+  document.getElementById('confirmAllNo').addEventListener('click', () => { document.getElementById('confirmAllBox').classList.add('hidden'); pendingAllAction = null; });
+  document.getElementById('confirmAllYes').addEventListener('click', () => {
+    if (pendingAllAction === null) return;
+    for (const m of MEMBERS) setChecked(m.code, activeEp, pendingAllAction);
+    document.getElementById('confirmAllBox').classList.add('hidden');
+    showToast(pendingAllAction ? '전체 체크 완료' : '전체 해제 완료');
+    pendingAllAction = null; renderAll();
+  });
+  document.getElementById('memberList').addEventListener('click', e => {
+    const ed = e.target.closest('[data-edit]'); if (ed) { e.stopPropagation(); openNameEditor(ed.dataset.edit); return; }
+    const row = e.target.closest('[data-toggle]'); if (!row) return;
+    setChecked(row.dataset.toggle, activeEp, !isChecked(row.dataset.toggle, activeEp));
+    renderHero(); renderRound(); updateCsvLink();
+  });
+  document.getElementById('btnSortMember').addEventListener('click', () => { sortMode = sortMode==='code'?'desc':(sortMode==='desc'?'asc':'code'); renderMembers(); });
+  document.getElementById('memberStatList').addEventListener('click', e => {
+    const b = e.target.closest('[data-open-member]'); if (!b) return;
+    smCode = b.dataset.openMember; smRange = String(Math.max(0, RANGES.findIndex(([s,e2])=>activeEp>=s&&activeEp<=e2)));
+    renderMemberSheet(); openSheet('sheetMember');
+  });
+  document.querySelectorAll('#smRangeChips .chip').forEach(b => b.addEventListener('click', () => { smRange = b.dataset.sr; renderMemberSheet(); }));
+  document.getElementById('smGrid').addEventListener('click', e => {
+    const t = e.target.closest('[data-sm-ep]'); if (!t || !smCode) return;
+    const ep = Number(t.dataset.smEp), next = !isChecked(smCode, ep);
+    setChecked(smCode, ep, next); t.classList.toggle('checked', next);
+    const c = memberDone(smCode);
+    document.getElementById('smStat').textContent = `${c} / ${TOTAL_EP}회차 완료 (${Math.round(c/TOTAL_EP*100)}%)`;
+    renderHero(); if (activeTab==='member') renderMembers(); updateCsvLink();
+  });
+  document.getElementById('smEditName').addEventListener('click', () => { if (smCode) openNameEditor(smCode); });
+  document.getElementById('snSave').addEventListener('click', () => {
+    if (!editingCode) return;
+    localStorage.setItem(`name_${editingCode}`, document.getElementById('snInput').value.trim());
+    closeSheet('sheetName'); showToast('이름을 저장했어요'); renderAll(); if (smCode===editingCode) renderMemberSheet();
+  });
+  document.getElementById('snInput').addEventListener('keydown', e => { if (e.key==='Enter') document.getElementById('snSave').click(); });
+  document.querySelectorAll('#matrixRangeChips .chip').forEach(b => b.addEventListener('click', () => { matrixRangeIdx = Number(b.dataset.range); renderMatrix(); }));
+  document.getElementById('matrixTable').addEventListener('click', e => {
+    const cell = e.target.closest('[data-mx]'); if (!cell) return;
+    const [code, epStr] = cell.dataset.mx.split(':'), ep = Number(epStr), next = !isChecked(code, ep);
+    setChecked(code, ep, next); cell.classList.toggle('on', next);
+    const tr = cell.closest('tr'); if (tr) tr.querySelector('.sum-col').textContent = String(memberDone(code));
+    renderHero(); updateCsvLink();
+  });
+  document.getElementById('btnCopyStatus').addEventListener('click', openCopySheet);
+  document.getElementById('btnCopyTop').addEventListener('click', openCopySheet);
+  document.getElementById('scSelectAll').addEventListener('click', () => {
+    const ta = document.getElementById('scText'); ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+    try { if (document.execCommand('copy')) { showToast('복사했어요!'); return; } } catch (_) {}
+    showToast('선택 완료! 복사 버튼을 눌러주세요');
+  });
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeSheet(b.dataset.close)));
+  document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target===o) closeSheet(o.id); }));
+  renderAll();
+})();
+</script>
+</body>
+</html>
