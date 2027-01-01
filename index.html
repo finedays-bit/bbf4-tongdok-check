@@ -17,6 +17,8 @@
   --green: #147D55;
   --green-soft: rgba(20, 125, 85, 0.12);
   --red: #C62828;
+  --sun: #C2405A;
+  --sun-soft: rgba(217, 68, 95, 0.09);
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
   --radius-card: 20px;
 }
@@ -33,6 +35,8 @@
     --green: #4ADE9B;
     --green-soft: rgba(74, 222, 155, 0.16);
     --red: #F87171;
+    --sun: #FB8FA4;
+    --sun-soft: rgba(248, 113, 113, 0.13);
     --shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
   }
 }
@@ -84,8 +88,8 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .hero-bar-fill { height: 100%; border-radius: 999px; background: #FFFFFF; width: 0%; transition: width 200ms ease-out; }
 .hero-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: rgba(255,255,255,0.76); }
 
-.tabs { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border-radius: 16px; padding: 4px; gap: 4px; }
-.tab-btn { min-height: 44px; border-radius: 12px; font-size: 13.5px; font-weight: 600; color: var(--quiet); display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-radius: 16px; padding: 4px; gap: 2px; }
+.tab-btn { min-height: 44px; border-radius: 12px; font-size: 12.5px; font-weight: 600; color: var(--quiet); display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
 .tab-btn.active { background: var(--key); color: var(--on-key); }
 
 .card { background: var(--card); border-radius: var(--radius-card); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -161,6 +165,10 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .ep-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .ep-tile { min-height: 44px; border-radius: 11px; background: var(--fill); font-size: 13.5px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.1; }
 .ep-tile .ep-sub { font-size: 10px; font-weight: 500; color: var(--quiet); }
+.ep-tile.with-date { min-height: 58px; padding: 4px 0; }
+.ep-tile.with-date .ep-sub { font-size: 9.5px; line-height: 1.25; }
+.ep-tile.sun { background: var(--sun-soft); color: var(--sun); }
+.ep-tile.sun .ep-sub { color: var(--sun); }
 .ep-tile.done { background: var(--green-soft); color: var(--green); }
 .ep-tile.current { background: var(--key); color: var(--on-key); }
 .ep-tile.current .ep-sub { color: var(--on-key); opacity: 0.78; }
@@ -222,6 +230,32 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 .dm-line2 { font-size: 12px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dm-tag.ok { color: var(--green); font-weight: 600; }
 .dm-tag.miss { color: var(--red); font-weight: 600; }
+/* ---- 일자별 진도표 ---- */
+.sched-badge { display: flex; flex-direction: column; gap: 3px; background: var(--fill); border-radius: 14px; padding: 11px 13px; }
+.sched-badge.sun { background: var(--sun-soft); }
+.sb-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--quiet); }
+.sb-date { font-size: 13.5px; font-weight: 700; color: var(--text); }
+.sched-badge.sun .sb-date { color: var(--sun); }
+.sb-today { font-size: 11px; font-weight: 700; color: var(--green); background: var(--green-soft); border-radius: 999px; padding: 2px 8px; }
+.sb-holy { font-size: 11px; font-weight: 700; color: var(--sun); background: rgba(217, 68, 95, 0.16); border-radius: 999px; padding: 2px 8px; }
+.sb-day { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--quiet); }
+.sb-text { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+.sched-badge.sun .sb-text { font-size: 14px; font-weight: 600; color: var(--sun); }
+.sched-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.sched-title { font-size: 15px; font-weight: 700; }
+.sched-list { display: flex; flex-direction: column; gap: 2px; }
+@media (min-width: 720px) { .sched-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; } }
+.sched-row { display: grid; grid-template-columns: 46px 62px minmax(0, 1fr) auto; align-items: baseline; gap: 6px; width: 100%; text-align: left; min-height: 44px; padding: 8px 8px; border-radius: 12px; font-size: 13px; }
+.sched-row:active { background: var(--fill); }
+.sched-row.sun { background: var(--sun-soft); }
+.sched-row.today { box-shadow: inset 0 0 0 1.5px var(--green); }
+.sched-row.current { background: var(--key); color: var(--on-key); }
+.sched-row.current .sr-ep, .sched-row.current .sr-date, .sched-row.current .sr-text, .sched-row.current .sr-count { color: var(--on-key); }
+.sr-ep { font-weight: 700; font-size: 12px; white-space: nowrap; }
+.sr-date { font-size: 12px; color: var(--quiet); white-space: nowrap; }
+.sched-row.sun .sr-ep, .sched-row.sun .sr-date, .sched-row.sun .sr-text { color: var(--sun); }
+.sr-text { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+.sr-count { font-size: 11.5px; color: var(--quiet); white-space: nowrap; }
 .hidden { display: none !important; }
 </style>
 </head>
@@ -230,7 +264,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   <header class="topbar">
     <div class="title-text">
       <h1 id="appTitle">1조 성경통독 인증</h1>
-      <p id="appSub">BBF 4기 · 40401 (20명 · 1~150회차)</p>
+      <p id="appSub">BBF 4기 · 40401 (21명 · 1~151회차)</p>
     </div>
     <button class="icon-btn" id="btnCopyTop" type="button" aria-label="카톡 현황 복사">
       <svg class="ico" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
@@ -245,7 +279,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   <section class="hero" id="heroBox">
     <div class="hero-top">
       <div>
-        <div class="hero-figure" id="heroCount">0<span class="unit">/ 20명</span></div>
+        <div class="hero-figure" id="heroCount">0<span class="unit">/ 21명</span></div>
         <div class="hero-sub" id="heroSub">1회차 인증 완료</div>
       </div>
       <div class="hero-badge" id="heroPct">0%</div>
@@ -253,8 +287,8 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     <div class="hero-bar-wrap">
       <div class="hero-bar-track"><div class="hero-bar-fill" id="heroBar"></div></div>
       <div class="hero-meta">
-        <span id="heroTotal">전체 누적 0 / 3,000건 (0%)</span>
-        <span id="heroRemain">미인증 20명</span>
+        <span id="heroTotal">전체 누적 0 / 3,171건 (0%)</span>
+        <span id="heroRemain">미인증 21명</span>
       </div>
     </div>
   </section>
@@ -263,6 +297,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     <button class="tab-btn active" type="button" data-tab="round">회차별</button>
     <button class="tab-btn" type="button" data-tab="member">조원별</button>
     <button class="tab-btn" type="button" data-tab="matrix">전체표</button>
+    <button class="tab-btn" type="button" data-tab="schedule">진도표</button>
     <button class="tab-btn" type="button" data-tab="dashboard">대시보드</button>
   </nav>
 
@@ -280,9 +315,11 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       </button>
     </div>
 
+    <div class="sched-badge" id="epSchedBadge"></div>
+
     <div class="toolbar">
       <div class="chips">
-        <button class="chip active" type="button" data-filter="all">전체 20</button>
+        <button class="chip active" type="button" data-filter="all" id="chipAll">전체</button>
         <button class="chip" type="button" data-filter="todo">미인증</button>
         <button class="chip" type="button" data-filter="done">인증</button>
       </div>
@@ -306,7 +343,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
   <section id="panelMember" class="card hidden">
     <div class="toolbar">
-      <span style="font-size:14px;font-weight:600;">조원을 누르면 1~150회차를 한 번에 체크해요</span>
+      <span style="font-size:14px;font-weight:600;">조원을 누르면 1~151회차를 한 번에 체크해요</span>
       <button class="text-btn" type="button" id="btnSortMember">번호순</button>
     </div>
     <div class="member-list" id="memberStatList"></div>
@@ -314,15 +351,30 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
   <section id="panelMatrix" class="card hidden">
     <div class="toolbar">
-      <div class="chips" id="matrixRangeChips">
-        <button class="chip active" type="button" data-range="0">1~40</button>
-        <button class="chip" type="button" data-range="1">41~80</button>
-        <button class="chip" type="button" data-range="2">81~115</button>
-        <button class="chip" type="button" data-range="3">116~150</button>
-      </div>
+      <div class="chips" id="matrixRangeChips"></div>
     </div>
     <p class="hint-note">표가 넓으면 오른쪽으로 밀어서 보세요. 칸을 눌러 바로 체크할 수 있어요.</p>
     <div class="matrix-wrap"><table class="matrix" id="matrixTable"></table></div>
+  </section>
+
+  <section id="panelSchedule" class="card hidden">
+    <div class="sched-head">
+      <div>
+        <div class="sched-title">블레싱바이블프렌즈 4기 진도표</div>
+        <div class="hint-note">2027-01-01(금) ~ 2027-05-31(월) · 151일차 · 주일 22일</div>
+      </div>
+      <button class="text-btn" type="button" id="btnSchedToday">오늘 일차로</button>
+    </div>
+    <div class="chips" id="schedMonthChips">
+      <button class="chip active" type="button" data-month="all">전체 151</button>
+      <button class="chip" type="button" data-month="1">1월</button>
+      <button class="chip" type="button" data-month="2">2월</button>
+      <button class="chip" type="button" data-month="3">3월</button>
+      <button class="chip" type="button" data-month="4">4월</button>
+      <button class="chip" type="button" data-month="5">5월</button>
+    </div>
+    <p class="hint-note">일차 행을 누르면 그 일자의 체크 화면으로 바로 이동합니다. 오른쪽 숫자는 우리 조 인증 인원입니다.</p>
+    <div class="sched-list" id="schedList"></div>
   </section>
 
   <section id="panelDashboard" class="dash-panel hidden">
@@ -330,44 +382,44 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       <div class="card-title">기준 설정</div>
       <div class="dash-setup">
         <div class="dash-field">
-          <label class="field-label" for="dashBaseEp">기준 회차 (1~150)</label>
+          <label class="field-label" for="dashBaseEp">기준 일차 (1~151)</label>
           <div class="stepper">
-            <button class="stepper-btn" type="button" id="dashBaseMinus" aria-label="기준 회차 줄이기">−</button>
-            <input class="field-input" id="dashBaseEp" type="number" inputmode="numeric" min="1" max="150" step="1">
-            <button class="stepper-btn" type="button" id="dashBasePlus" aria-label="기준 회차 늘리기">+</button>
+            <button class="stepper-btn" type="button" id="dashBaseMinus" aria-label="기준 일차 줄이기">−</button>
+            <input class="field-input" id="dashBaseEp" type="number" inputmode="numeric" min="1" max="151" step="1">
+            <button class="stepper-btn" type="button" id="dashBasePlus" aria-label="기준 일차 늘리기">+</button>
           </div>
         </div>
         <div class="dash-field">
-          <label class="field-label" for="dashStartDate">통독 시작일 (선택)</label>
+          <label class="field-label" for="dashStartDate">통독 시작일</label>
           <input class="field-input" id="dashStartDate" type="date">
-          <p class="hint-note" id="dashDateHint">시작일을 넣으면 오늘 날짜 기준으로 기준 회차를 자동 계산합니다.</p>
+          <p class="hint-note" id="dashDateHint">기본 시작일은 2027-01-01이며, 오늘 날짜 기준으로 기준 일차를 자동 계산합니다.</p>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">전체 요약 <span class="dash-base-tag" id="dashBaseTag">기준 1회차</span></div>
+      <div class="card-title">전체 요약 <span class="dash-base-tag" id="dashBaseTag">기준 1일차</span></div>
       <div class="dash-stats">
         <div class="dash-stat">
-          <div class="dash-stat-label">기준 회차 완료</div>
-          <div class="dash-stat-val" id="dsBaseDone">0<span>/ 220명</span></div>
+          <div class="dash-stat-label">기준 읽기일 완료</div>
+          <div class="dash-stat-val" id="dsBaseDone">0<span>/ 210명</span></div>
           <div class="dash-stat-sub" id="dsBaseDoneSub">완료율 0%</div>
         </div>
         <div class="dash-stat">
           <div class="dash-stat-label">누적 인증률</div>
           <div class="dash-stat-val" id="dsRate">0%</div>
-          <div class="dash-stat-sub" id="dsRateSub">0 / 33,000건</div>
+          <div class="dash-stat-sub" id="dsRateSub">0 / 31,710건</div>
         </div>
         <div class="dash-stat">
           <div class="dash-stat-label">1일 이상 밀린 인원</div>
           <div class="dash-stat-val" id="dsLate">0<span>명</span></div>
-          <div class="dash-stat-sub" id="dsLateSub">기준 회차 미인증 0명</div>
+          <div class="dash-stat-sub" id="dsLateSub">기준일 미인증 0명</div>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">조별 체크 집계 <span class="dash-count">1~11조 · 220명</span></div>
+      <div class="card-title">조별 체크 집계 <span class="dash-count">1~11조 · 210명</span></div>
       <p class="hint-note">조를 누르면 그 조의 회차별 화면(기준 회차)으로 바로 이동합니다.</p>
       <div class="dash-groups" id="dashGroupList"></div>
     </div>
@@ -377,10 +429,10 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       <div class="chips" id="dashGroupFilter"></div>
       <div class="chips" id="dashStatusFilter">
         <button class="chip active" type="button" data-dstatus="late">밀린 사람만</button>
-        <button class="chip" type="button" data-dstatus="base">기준 회차 미완료</button>
+        <button class="chip" type="button" data-dstatus="base">기준일 미완료</button>
         <button class="chip" type="button" data-dstatus="all">전체</button>
       </div>
-      <p class="hint-note" id="dashListNote">밀린 일수 = 기준 회차 − 누적 완료 회차 (최소 0) · 1~2일은 주황, 3일 이상은 빨강</p>
+      <p class="hint-note" id="dashListNote">밀린 일수 = 기준일차까지의 읽기일 수(주일 제외) − 완료한 읽기일 수 · 1~2일은 주황, 3일 이상은 빨강</p>
       <div class="toolbar">
         <span class="hint-note" id="dashSortLabel">정렬</span>
         <button class="text-btn" type="button" id="dashSortBtn">밀린 일수 많은순</button>
@@ -410,13 +462,8 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
 <div class="overlay" id="sheetEp">
   <div class="sheet">
-    <div class="sheet-head"><h2>회차 이동 (1~150)</h2><button class="icon-btn" type="button" data-close="sheetEp"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
-    <div class="chips" id="epRangeChips">
-      <button class="chip active" type="button" data-er="0">1~40</button>
-      <button class="chip" type="button" data-er="1">41~80</button>
-      <button class="chip" type="button" data-er="2">81~115</button>
-      <button class="chip" type="button" data-er="3">116~150</button>
-    </div>
+    <div class="sheet-head"><h2>회차 이동 (1~151)</h2><button class="icon-btn" type="button" data-close="sheetEp"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="chips" id="epRangeChips"></div>
     <div class="sheet-body"><div class="ep-grid" id="epGrid"></div></div>
   </div>
 </div>
@@ -425,16 +472,10 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   <div class="sheet">
     <div class="sheet-head"><h2 id="smTitle">조원</h2><button class="icon-btn" type="button" data-close="sheetMember"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-      <span id="smStat" style="font-size:13.5px;color:var(--quiet);">0 / 150회차 완료</span>
+      <span id="smStat" style="font-size:13.5px;color:var(--quiet);">0 / 151회차 완료</span>
       <button class="text-btn" type="button" id="smEditName">이름 수정</button>
     </div>
-    <div class="chips" id="smRangeChips">
-      <button class="chip active" type="button" data-sr="0">1~40</button>
-      <button class="chip" type="button" data-sr="1">41~80</button>
-      <button class="chip" type="button" data-sr="2">81~115</button>
-      <button class="chip" type="button" data-sr="3">116~150</button>
-      <button class="chip" type="button" data-sr="all">전체</button>
-    </div>
+    <div class="chips" id="smRangeChips"></div>
     <div class="sheet-body"><div class="ep-grid" id="smGrid"></div></div>
   </div>
 </div>
@@ -469,19 +510,186 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
 <script>
 (() => {
-  const TOTAL_EP = 150, TOTAL_GROUPS = 11;
-  const RANGES = [[1,40],[41,80],[81,115],[116,150]];
+  const TOTAL_EP = 151, TOTAL_GROUPS = 11;
+  const RANGES = [[1,38],[39,76],[77,114],[115,151]];
+  const DEFAULT_START = '2027-01-01';
+  // 조별 확정 인원 (총 210명) · 9조는 조번이 01부터 시작
+  const GROUPS = [null,
+    {count:21,start:0},{count:19,start:0},{count:25,start:0},{count:19,start:0},
+    {count:20,start:0},{count:20,start:0},{count:19,start:0},{count:13,start:0},
+    {count:17,start:1},{count:21,start:0},{count:16,start:0}];
+  // 블레싱바이블프렌즈 4기 성경통독 체크표 (2027-01-01 ~ 2027-05-31 · 151일차)
+  // {d: 날짜 M/D, w: 요일, t: 성경본문, s: 1이면 주일}
+  const SCHEDULE = [
+    {d:'1/1', w:'금', t:'창세기 1-9', s:0},
+    {d:'1/2', w:'토', t:'창세기 10-18', s:0},
+    {d:'1/3', w:'일', t:'주일', s:1},
+    {d:'1/4', w:'월', t:'창세기 19-24', s:0},
+    {d:'1/5', w:'화', t:'창세기 25-30', s:0},
+    {d:'1/6', w:'수', t:'창세기 31-36', s:0},
+    {d:'1/7', w:'목', t:'창세기 37-43', s:0},
+    {d:'1/8', w:'금', t:'창세기 44-50', s:0},
+    {d:'1/9', w:'토', t:'출애굽기 1-9', s:0},
+    {d:'1/10', w:'일', t:'주일', s:1},
+    {d:'1/11', w:'월', t:'출애굽기 10-18', s:0},
+    {d:'1/12', w:'화', t:'출애굽기 19-26', s:0},
+    {d:'1/13', w:'수', t:'출애굽기 27-33', s:0},
+    {d:'1/14', w:'목', t:'출애굽기 34-40', s:0},
+    {d:'1/15', w:'금', t:'레위기 1-8', s:0},
+    {d:'1/16', w:'토', t:'레위기 9-14', s:0},
+    {d:'1/17', w:'일', t:'주일', s:1},
+    {d:'1/18', w:'월', t:'레위기 15-22', s:0},
+    {d:'1/19', w:'화', t:'레위기 23-27', s:0},
+    {d:'1/20', w:'수', t:'민수기 1-5', s:0},
+    {d:'1/21', w:'목', t:'민수기 6-10', s:0},
+    {d:'1/22', w:'금', t:'민수기 11-16', s:0},
+    {d:'1/23', w:'토', t:'민수기 17-23', s:0},
+    {d:'1/24', w:'일', t:'주일', s:1},
+    {d:'1/25', w:'월', t:'민수기 24-30', s:0},
+    {d:'1/26', w:'화', t:'민수기 31-36', s:0},
+    {d:'1/27', w:'수', t:'신명기 1-7', s:0},
+    {d:'1/28', w:'목', t:'신명기 8-17', s:0},
+    {d:'1/29', w:'금', t:'신명기 18-27', s:0},
+    {d:'1/30', w:'토', t:'신명기 28-34', s:0},
+    {d:'1/31', w:'일', t:'주일', s:1},
+    {d:'2/1', w:'월', t:'여호수아 1-9', s:0},
+    {d:'2/2', w:'화', t:'여호수아 10-17', s:0},
+    {d:'2/3', w:'수', t:'여호수아 18-24', s:0},
+    {d:'2/4', w:'목', t:'사사기 1-8', s:0},
+    {d:'2/5', w:'금', t:'사사기 9-16', s:0},
+    {d:'2/6', w:'토', t:'사사기 17-21, 룻기', s:0},
+    {d:'2/7', w:'일', t:'주일', s:1},
+    {d:'2/8', w:'월', t:'사무엘상 1-12', s:0},
+    {d:'2/9', w:'화', t:'사무엘상 13-20', s:0},
+    {d:'2/10', w:'수', t:'사무엘상 21-31', s:0},
+    {d:'2/11', w:'목', t:'사무엘하 1-10', s:0},
+    {d:'2/12', w:'금', t:'사무엘하 11-17', s:0},
+    {d:'2/13', w:'토', t:'사무엘하 18-24', s:0},
+    {d:'2/14', w:'일', t:'주일', s:1},
+    {d:'2/15', w:'월', t:'열왕기상 1-7', s:0},
+    {d:'2/16', w:'화', t:'열왕기상 8-14', s:0},
+    {d:'2/17', w:'수', t:'열왕기상 15-22', s:0},
+    {d:'2/18', w:'목', t:'열왕기하 1-9', s:0},
+    {d:'2/19', w:'금', t:'열왕기하 10-17', s:0},
+    {d:'2/20', w:'토', t:'열왕기하 18-25', s:0},
+    {d:'2/21', w:'일', t:'주일', s:1},
+    {d:'2/22', w:'월', t:'역대상 1-5', s:0},
+    {d:'2/23', w:'화', t:'역대상 6-11', s:0},
+    {d:'2/24', w:'수', t:'역대상 12-21', s:0},
+    {d:'2/25', w:'목', t:'역대상 22-29', s:0},
+    {d:'2/26', w:'금', t:'역대하 1-13', s:0},
+    {d:'2/27', w:'토', t:'역대하 14-26', s:0},
+    {d:'2/28', w:'일', t:'주일', s:1},
+    {d:'3/1', w:'월', t:'역대하 27-36', s:0},
+    {d:'3/2', w:'화', t:'에스라 1-10', s:0},
+    {d:'3/3', w:'수', t:'느헤미야 1-10', s:0},
+    {d:'3/4', w:'목', t:'느헤미야 11-13, 에스더', s:0},
+    {d:'3/5', w:'금', t:'욥기 1-12', s:0},
+    {d:'3/6', w:'토', t:'욥기 13-22', s:0},
+    {d:'3/7', w:'일', t:'주일', s:1},
+    {d:'3/8', w:'월', t:'욥기 23-33', s:0},
+    {d:'3/9', w:'화', t:'욥기 34-42', s:0},
+    {d:'3/10', w:'수', t:'시편 1편-21편', s:0},
+    {d:'3/11', w:'목', t:'시편 22편-37편', s:0},
+    {d:'3/12', w:'금', t:'시편 38편-55편', s:0},
+    {d:'3/13', w:'토', t:'시편 56편-72편', s:0},
+    {d:'3/14', w:'일', t:'주일', s:1},
+    {d:'3/15', w:'월', t:'시편 73편-86편', s:0},
+    {d:'3/16', w:'화', t:'시편 87편-103편', s:0},
+    {d:'3/17', w:'수', t:'시편 104편-115편', s:0},
+    {d:'3/18', w:'목', t:'시편 116편-127편', s:0},
+    {d:'3/19', w:'금', t:'시편 128편-150편', s:0},
+    {d:'3/20', w:'토', t:'잠언 1-11', s:0},
+    {d:'3/21', w:'일', t:'주일', s:1},
+    {d:'3/22', w:'월', t:'잠언 12-21', s:0},
+    {d:'3/23', w:'화', t:'잠언 22-31', s:0},
+    {d:'3/24', w:'수', t:'전도서, 아가', s:0},
+    {d:'3/25', w:'목', t:'이사야 1-10', s:0},
+    {d:'3/26', w:'금', t:'이사야 11-23', s:0},
+    {d:'3/27', w:'토', t:'이사야 24-34', s:0},
+    {d:'3/28', w:'일', t:'주일', s:1},
+    {d:'3/29', w:'월', t:'이사야 35-43', s:0},
+    {d:'3/30', w:'화', t:'이사야 44-54', s:0},
+    {d:'3/31', w:'수', t:'이사야 55-66', s:0},
+    {d:'4/1', w:'목', t:'예레미야 1-9', s:0},
+    {d:'4/2', w:'금', t:'예레미야 10-20', s:0},
+    {d:'4/3', w:'토', t:'예레미야 21-30', s:0},
+    {d:'4/4', w:'일', t:'주일', s:1},
+    {d:'4/5', w:'월', t:'예레미야 31-40', s:0},
+    {d:'4/6', w:'화', t:'예레미야 41-50', s:0},
+    {d:'4/7', w:'수', t:'예레미야 51-52, 예레미야애가', s:0},
+    {d:'4/8', w:'목', t:'에스겔 1-11', s:0},
+    {d:'4/9', w:'금', t:'에스겔 12-19', s:0},
+    {d:'4/10', w:'토', t:'에스겔 20-25', s:0},
+    {d:'4/11', w:'일', t:'주일', s:1},
+    {d:'4/12', w:'월', t:'에스겔 26-33', s:0},
+    {d:'4/13', w:'화', t:'에스겔 34-40', s:0},
+    {d:'4/14', w:'수', t:'에스겔 41-48', s:0},
+    {d:'4/15', w:'목', t:'다니엘 1-9', s:0},
+    {d:'4/16', w:'금', t:'다니엘 10-12, 호세아', s:0},
+    {d:'4/17', w:'토', t:'요엘, 아모스, 오바댜, 요나', s:0},
+    {d:'4/18', w:'일', t:'주일', s:1},
+    {d:'4/19', w:'월', t:'미가, 나훔, 하박국, 스바냐, 학개', s:0},
+    {d:'4/20', w:'화', t:'스가랴, 말라기', s:0},
+    {d:'4/21', w:'수', t:'마태복음 1-8', s:0},
+    {d:'4/22', w:'목', t:'마태복음 9-13', s:0},
+    {d:'4/23', w:'금', t:'마태복음 14-19', s:0},
+    {d:'4/24', w:'토', t:'마태복음 20-24', s:0},
+    {d:'4/25', w:'일', t:'주일', s:1},
+    {d:'4/26', w:'월', t:'마태복음 25-28', s:0},
+    {d:'4/27', w:'화', t:'마가복음 1-6', s:0},
+    {d:'4/28', w:'수', t:'마가복음 7-11', s:0},
+    {d:'4/29', w:'목', t:'마가복음 12-16', s:0},
+    {d:'4/30', w:'금', t:'누가복음 1-5', s:0},
+    {d:'5/1', w:'토', t:'누가복음 6-9', s:0},
+    {d:'5/2', w:'일', t:'주일', s:1},
+    {d:'5/3', w:'월', t:'누가복음 10-14', s:0},
+    {d:'5/4', w:'화', t:'누가복음 15-20', s:0},
+    {d:'5/5', w:'수', t:'누가복음 21-24', s:0},
+    {d:'5/6', w:'목', t:'요한복음 1-6', s:0},
+    {d:'5/7', w:'금', t:'요한복음 7-12', s:0},
+    {d:'5/8', w:'토', t:'요한복음 13-21', s:0},
+    {d:'5/9', w:'일', t:'주일', s:1},
+    {d:'5/10', w:'월', t:'사도행전 1-7', s:0},
+    {d:'5/11', w:'화', t:'사도행전 8-13', s:0},
+    {d:'5/12', w:'수', t:'사도행전 14-20', s:0},
+    {d:'5/13', w:'목', t:'사도행전 21-28', s:0},
+    {d:'5/14', w:'금', t:'로마서 1-8', s:0},
+    {d:'5/15', w:'토', t:'로마서 9-16', s:0},
+    {d:'5/16', w:'일', t:'주일', s:1},
+    {d:'5/17', w:'월', t:'고린도전서 1-9', s:0},
+    {d:'5/18', w:'화', t:'고린도전서 10-16', s:0},
+    {d:'5/19', w:'수', t:'고린도후서 1-10', s:0},
+    {d:'5/20', w:'목', t:'고린도후서 11-13, 갈라디아서', s:0},
+    {d:'5/21', w:'금', t:'에베소서, 빌립보서', s:0},
+    {d:'5/22', w:'토', t:'골로새서, 데살로니가전·후서', s:0},
+    {d:'5/23', w:'일', t:'주일', s:1},
+    {d:'5/24', w:'월', t:'디모데전·후서, 디도서, 빌레몬서', s:0},
+    {d:'5/25', w:'화', t:'히브리서 1-8', s:0},
+    {d:'5/26', w:'수', t:'히브리서 9-13', s:0},
+    {d:'5/27', w:'목', t:'야고보서, 베드로전서', s:0},
+    {d:'5/28', w:'금', t:'벧후, 요한123서, 유다서', s:0},
+    {d:'5/29', w:'토', t:'요한계시록 1-11', s:0},
+    {d:'5/30', w:'일', t:'주일', s:1},
+    {d:'5/31', w:'월', t:'요한계시록 12-22', s:0},
+  ];
+  const sched = ep => SCHEDULE[ep - 1] || {d:'', w:'', t:'', s:0};
+  const isHoly = ep => !!sched(ep).s;
   const CHECK_SVG = '<svg class="ico" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
   const PENCIL_SVG = '<svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   const CHEV_R_SVG = '<svg class="ico" viewBox="0 0 24 24" style="width:17px;height:17px;color:var(--faint)"><polyline points="9 18 15 12 9 6"/></svg>';
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const groupPrefix = g => `404${String(g).padStart(2,'0')}`;
-  const buildMembers = g => Array.from({length:20}, (_,i) => ({
-    code: `${groupPrefix(g)}${String(i).padStart(2,'0')}`,
-    shortNo: String(i).padStart(2,'0'),
-    role: i === 0 ? '조장' : ''
-  }));
+  const groupSize = g => (GROUPS[g] ? GROUPS[g].count : 0);
+  const buildMembers = g => Array.from({length: groupSize(g)}, (_,i) => {
+    const no = i + ((GROUPS[g] && GROUPS[g].start) || 0);
+    return {
+      code: `${groupPrefix(g)}${String(no).padStart(2,'0')}`,
+      shortNo: String(no).padStart(2,'0'),
+      role: i === 0 ? '조장' : ''
+    };
+  });
 
   const isChecked = (c, ep) => localStorage.getItem(`m_${c}_${ep}`) === '1';
   const setChecked = (c, ep, v) => v ? localStorage.setItem(`m_${c}_${ep}`, '1') : localStorage.removeItem(`m_${c}_${ep}`);
@@ -490,6 +698,9 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   const memberDone = c => { let n = 0; for (let e=1; e<=TOTAL_EP; e++) if (isChecked(c,e)) n++; return n; };
   const epDone = ep => MEMBERS.reduce((a,m) => a + (isChecked(m.code,ep)?1:0), 0);
   const totalDone = () => MEMBERS.reduce((a,m) => a + memberDone(m.code), 0);
+  const dateLong = ep => { const s = sched(ep); const [mo, da] = s.d.split('/'); return `${mo}월 ${da}일(${s.w})`; };
+  const readingDaysUpTo = ep => { let n = 0; for (let e = 1; e <= ep; e++) if (!isHoly(e)) n++; return n; };
+  const readingEpAtOrBefore = ep => { let e = Math.min(TOTAL_EP, Math.max(1, ep)); while (e > 1 && isHoly(e)) e--; return e; };
 
   const urlParams = new URLSearchParams(location.search);
   const qpGroupRaw = (urlParams.get('g') || '').trim();
@@ -501,15 +712,16 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   let activeTab = startInDash ? 'dashboard' : 'round', activeEp = 1, activeFilter = 'all', searchQuery = '', sortMode = 'code';
 
   // 파트장 대시보드 상태
-  const DASH_TOTAL_MEMBERS = TOTAL_GROUPS * 20;
-  let dashBaseEp = Math.min(TOTAL_EP, Math.max(1, parseInt(localStorage.getItem('dash_base_ep') || '', 10) || 1));
+  const DASH_TOTAL_MEMBERS = GROUPS.slice(1).reduce((a, g) => a + g.count, 0);
   const storedDashDate = localStorage.getItem('dash_start_date') || '';
-  let dashStartDate = parseIsoDate(storedDashDate) ? storedDashDate : '';
-  if (!dashStartDate && storedDashDate) localStorage.removeItem('dash_start_date');
+  let dashStartDate = parseIsoDate(storedDashDate) ? storedDashDate : DEFAULT_START;
+  let dashBaseEp = (calcBaseFromStart(dashStartDate) || {ep: 1}).ep;
   let dashGroupFilter = 'all';    // 'all' | 1..11
   let dashStatusFilter = 'late';  // 'late' | 'base' | 'all'
   let dashSort = 'late';          // 'late' | 'code'
   let matrixRangeIdx = 0, epRangeIdx = 0, smCode = null, smRange = '0', editingCode = null, pendingAllAction = null;
+  let schedMonth = 'all';
+  function getTodayEp() { const info = calcBaseFromStart(dashStartDate); return info ? info.ep : 0; }
 
   let toastTimer = null;
   function showToast(msg) {
@@ -527,10 +739,13 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     }).join('');
     if (activeTab === 'dashboard') {
       document.getElementById('appTitle').textContent = '파트장 대시보드';
-      document.getElementById('appSub').textContent = `BBF 4기 · 1~${TOTAL_GROUPS}조 전체 (${DASH_TOTAL_MEMBERS}명 · 1~${TOTAL_EP}회차)`;
+      document.getElementById('appSub').textContent = `BBF 4기 · 1~${TOTAL_GROUPS}조 전체 (${DASH_TOTAL_MEMBERS}명 · 1~${TOTAL_EP}일차)`;
+    } else if (activeTab === 'schedule') {
+      document.getElementById('appTitle').textContent = 'BBF 4기 진도표';
+      document.getElementById('appSub').textContent = `블레싱바이블프렌즈 4기 · 2027-01-01 ~ 2027-05-31 · ${TOTAL_EP}일차`;
     } else {
       document.getElementById('appTitle').textContent = `${activeGroup}조 성경통독 인증`;
-      document.getElementById('appSub').textContent = `BBF 4기 · ${groupPrefix(activeGroup)} (20명 · 1~${TOTAL_EP}회차)`;
+      document.getElementById('appSub').textContent = `BBF 4기 · ${groupPrefix(activeGroup)} (${MEMBERS.length}명 · 1~${TOTAL_EP}회차)`;
     }
   }
 
@@ -546,8 +761,18 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     document.getElementById('heroRemain').textContent = `미인증 ${MEMBERS.length - done}명`;
   }
 
+  function renderSchedBadge() {
+    const el = document.getElementById('epSchedBadge'); if (!el) return;
+    const info = sched(activeEp), holy = !!info.s;
+    el.className = `sched-badge${holy ? ' sun' : ''}`;
+    el.innerHTML = `<div class="sb-top"><span class="sb-date">${dateLong(activeEp)}</span>${holy ? '<span class="sb-holy">주일</span>' : ''}${activeEp === getTodayEp() ? '<span class="sb-today">오늘</span>' : ''}<span class="sb-day">${activeEp}일차</span></div><div class="sb-text">${holy ? '주일 · 본문 없음' : esc(info.t)}</div>`;
+  }
+
   function renderRound() {
     document.getElementById('epLabel').textContent = `${activeEp}회차`;
+    const chipAllEl = document.getElementById('chipAll');
+    if (chipAllEl) chipAllEl.textContent = `전체 ${MEMBERS.length}`;
+    renderSchedBadge();
     document.getElementById('epPrev').disabled = activeEp <= 1;
     document.getElementById('epNext').disabled = activeEp >= TOTAL_EP;
     document.getElementById('epPrev').style.opacity = activeEp <= 1 ? '0.35' : '1';
@@ -627,20 +852,40 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
   function renderAll() {
     const isDash = activeTab === 'dashboard';
+    const isSched = activeTab === 'schedule';
+    const hideTop = isDash || isSched;
     renderGroupStrip();
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab===activeTab));
-    document.getElementById('heroBox').classList.toggle('hidden', isDash);
-    document.getElementById('actionRow').classList.toggle('hidden', isDash);
-    document.getElementById('bottomHint').classList.toggle('hidden', isDash);
-    document.getElementById('btnCopyTop').classList.toggle('hidden', isDash);
+    document.getElementById('heroBox').classList.toggle('hidden', hideTop);
+    document.getElementById('actionRow').classList.toggle('hidden', hideTop);
+    document.getElementById('bottomHint').classList.toggle('hidden', hideTop);
+    document.getElementById('btnCopyTop').classList.toggle('hidden', hideTop);
     document.getElementById('panelRound').classList.toggle('hidden', activeTab!=='round');
     document.getElementById('panelMember').classList.toggle('hidden', activeTab!=='member');
     document.getElementById('panelMatrix').classList.toggle('hidden', activeTab!=='matrix');
+    document.getElementById('panelSchedule').classList.toggle('hidden', !isSched);
     document.getElementById('panelDashboard').classList.toggle('hidden', !isDash);
     if (isDash) { renderDashboard(); return; }
+    if (isSched) { renderSchedule(); return; }
     renderHero();
     if (activeTab==='round') renderRound(); else if (activeTab==='member') renderMembers(); else renderMatrix();
     updateCsvLink();
+  }
+
+  function renderSchedule() {
+    document.querySelectorAll('#schedMonthChips .chip').forEach(b => b.classList.toggle('active', String(schedMonth) === b.dataset.month));
+    const today = getTodayEp();
+    let h = '';
+    for (let ep = 1; ep <= TOTAL_EP; ep++) {
+      const info = sched(ep);
+      if (schedMonth !== 'all' && Number(info.d.split('/')[0]) !== schedMonth) continue;
+      const cls = ['sched-row'];
+      if (info.s) cls.push('sun');
+      if (ep === activeEp) cls.push('current');
+      if (ep === today) cls.push('today');
+      h += `<button class="${cls.join(' ')}" type="button" data-sched-ep="${ep}"><span class="sr-ep">${ep}일차</span><span class="sr-date">${info.d} (${info.w})</span><span class="sr-text">${info.s ? '주일' : esc(info.t)}</span><span class="sr-count">${epDone(ep)}/${MEMBERS.length}</span></button>`;
+    }
+    document.getElementById('schedList').innerHTML = h || '<div class="empty-msg">해당하는 일차가 없어요.</div>';
   }
 
   function openCopySheet() {
@@ -661,10 +906,18 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     const [s, e] = RANGES[epRangeIdx];
     let h = '';
     for (let ep=s; ep<=e; ep++) {
-      const d = epDone(ep);
-      h += `<button class="ep-tile ${ep===activeEp?'current':(d===MEMBERS.length?'done':'')}" type="button" data-pick-ep="${ep}"><span>${ep}</span><span class="ep-sub">${d}/${MEMBERS.length}</span></button>`;
+      const d = epDone(ep), info = sched(ep);
+      h += `<button class="ep-tile with-date ${ep===activeEp?'current':(d===MEMBERS.length?'done':'')} ${info.s?'sun':''}" type="button" data-pick-ep="${ep}"><span>${ep}</span><span class="ep-sub">${info.d}</span><span class="ep-sub">${d}/${MEMBERS.length}</span></button>`;
     }
     document.getElementById('epGrid').innerHTML = h;
+  }
+
+  function buildRangeChips() {
+    const labels = RANGES.map(([s,e]) => `${s}~${e}`);
+    const mk = (attr, extra) => labels.map((l,i) => `<button class="chip ${i===0?'active':''}" type="button" data-${attr}="${i}">${l}</button>`).join('') + (extra || '');
+    document.getElementById('matrixRangeChips').innerHTML = mk('range');
+    document.getElementById('epRangeChips').innerHTML = mk('er');
+    document.getElementById('smRangeChips').innerHTML = mk('sr', '<button class="chip" type="button" data-sr="all">전체</button>');
   }
 
   function renderMemberSheet() {
@@ -688,6 +941,8 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     setTimeout(() => document.getElementById('snInput').focus(), 80);
   }
 
+  buildRangeChips();
+
   document.getElementById('groupChips').addEventListener('click', e => {
     const b = e.target.closest('[data-group]'); if (!b) return;
     activeGroup = Number(b.dataset.group);
@@ -698,6 +953,23 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     renderAll();
   });
   document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => { activeTab = b.dataset.tab; renderAll(); }));
+  document.getElementById('schedList').addEventListener('click', e => {
+    const b = e.target.closest('[data-sched-ep]'); if (!b) return;
+    activeEp = Number(b.dataset.schedEp);
+    activeTab = 'round';
+    renderAll();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
+  });
+  document.getElementById('schedMonthChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-month]'); if (!b) return;
+    schedMonth = b.dataset.month === 'all' ? 'all' : Number(b.dataset.month);
+    renderSchedule();
+  });
+  document.getElementById('btnSchedToday').addEventListener('click', () => {
+    const t = getTodayEp(); if (!t) return;
+    activeEp = t; activeTab = 'round'; renderAll();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
+  });
   document.getElementById('epPrev').addEventListener('click', () => { if (activeEp>1) { activeEp--; renderAll(); } });
   document.getElementById('epNext').addEventListener('click', () => { if (activeEp<TOTAL_EP) { activeEp++; renderAll(); } });
   document.getElementById('epPickerBtn').addEventListener('click', () => { epRangeIdx = Math.max(0, RANGES.findIndex(([s,e])=>activeEp>=s&&activeEp<=e)); renderEpPicker(); openSheet('sheetEp'); });
@@ -708,7 +980,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   document.getElementById('btnToggleAll').addEventListener('click', () => {
     const allDone = epDone(activeEp) === MEMBERS.length;
     pendingAllAction = !allDone;
-    document.getElementById('confirmAllText').textContent = allDone ? `${activeEp}회차 전체 체크를 해제할까요?` : `${activeEp}회차 20명을 모두 인증 체크할까요?`;
+    document.getElementById('confirmAllText').textContent = allDone ? `${activeEp}회차 전체 체크를 해제할까요?` : `${activeEp}회차 ${MEMBERS.length}명을 모두 인증 체크할까요?`;
     document.getElementById('confirmAllYes').className = allDone ? 'mini-btn danger' : 'mini-btn primary';
     document.getElementById('confirmAllBox').classList.remove('hidden');
   });
@@ -791,13 +1063,20 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
   function computeDashRows(baseEp) {
     const rows = [];
+    const baseReadEp = readingEpAtOrBefore(baseEp);
+    const baseReadDays = readingDaysUpTo(baseEp);
     for (let g = 1; g <= TOTAL_GROUPS; g++) {
       for (const m of buildMembers(g)) {
-        const done = memberDone(m.code);
+        let done = 0, readDone = 0;
+        for (let ep = 1; ep <= TOTAL_EP; ep++) {
+          if (!isChecked(m.code, ep)) continue;
+          done++;
+          if (ep <= baseEp && !isHoly(ep)) readDone++;
+        }
         rows.push({
-          code: m.code, g, shortNo: m.shortNo, name: getName(m), done,
-          baseChecked: isChecked(m.code, baseEp),
-          daysLate: Math.max(0, baseEp - done)
+          code: m.code, g, shortNo: m.shortNo, name: getName(m), done, readDone,
+          baseChecked: isChecked(m.code, baseReadEp),
+          daysLate: Math.max(0, baseReadDays - readDone)
         });
       }
     }
@@ -806,22 +1085,21 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
   function renderDashboard() {
     const baseEp = dashBaseEp;
+    const baseInfo = sched(baseEp), baseHoly = !!baseInfo.s;
+    const baseReadEp = readingEpAtOrBefore(baseEp);
+    const baseReadDays = readingDaysUpTo(baseEp);
     const baseInput = document.getElementById('dashBaseEp');
     if (document.activeElement !== baseInput) baseInput.value = String(baseEp);
     const dateInput = document.getElementById('dashStartDate');
     if (document.activeElement !== dateInput) dateInput.value = dashStartDate || '';
     const dateHint = document.getElementById('dashDateHint');
-    if (dashStartDate) {
-      const info = calcBaseFromStart(dashStartDate);
-      if (info) {
-        dateHint.textContent = `시작일 기준 오늘은 ${info.dayNo}일차 → 기준 ${info.ep}회차로 계산합니다.` + (info.dayNo > TOTAL_EP ? ' (150회차로 고정)' : (info.dayNo < 1 ? ' (시작일 전이라 1회차로 고정)' : ''));
-      } else {
-        dateHint.textContent = '시작일 형식을 읽을 수 없어 기준 회차를 자동 계산하지 않았습니다.';
-      }
+    const info = calcBaseFromStart(dashStartDate);
+    if (info) {
+      dateHint.textContent = `시작일 ${dashStartDate} 기준 오늘은 ${info.dayNo}일차 → 기준 ${info.ep}일차(${dateLong(info.ep)})로 계산합니다.` + (info.dayNo > TOTAL_EP ? ` (${TOTAL_EP}일차 이후라 ${TOTAL_EP}일차로 고정)` : (info.dayNo < 1 ? ' (시작일 전이라 1일차로 고정)' : ''));
     } else {
-      dateHint.textContent = '시작일을 넣으면 오늘 날짜 기준으로 기준 회차를 자동 계산합니다.';
+      dateHint.textContent = '시작일을 읽을 수 없어 기준 일차를 자동 계산하지 않았습니다.';
     }
-    document.getElementById('dashBaseTag').textContent = `기준 ${baseEp}회차`;
+    document.getElementById('dashBaseTag').textContent = `기준 ${baseEp}일차 · ${baseInfo.d}(${baseInfo.w})${baseHoly ? ' 주일' : ''}`;
     document.getElementById('dashExportLabel').textContent = `지금 선택된 조: ${activeGroup}조 (${groupPrefix(activeGroup)})`;
 
     const rows = computeDashRows(baseEp);
@@ -832,12 +1110,16 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     const maxChecks = DASH_TOTAL_MEMBERS * TOTAL_EP;
     const ratePct = maxChecks ? totalChecks / maxChecks * 100 : 0;
     const lateCount = rows.filter(r => r.daysLate >= 1).length;
+    const basePct = dashPct(DASH_TOTAL_MEMBERS ? baseDone / DASH_TOTAL_MEMBERS * 100 : 0);
     document.getElementById('dsBaseDone').innerHTML = `${baseDone}<span>/ ${DASH_TOTAL_MEMBERS}명</span>`;
-    document.getElementById('dsBaseDoneSub').textContent = `기준 ${baseEp}회차 완료율 ${dashPct(DASH_TOTAL_MEMBERS ? baseDone / DASH_TOTAL_MEMBERS * 100 : 0)}`;
+    document.getElementById('dsBaseDoneSub').textContent = baseHoly
+      ? `주일이라 ${baseReadEp}일차(${sched(baseReadEp).d} ${sched(baseReadEp).w}) 기준 · 완료율 ${basePct}`
+      : `기준 ${baseEp}일차(${baseInfo.d} ${baseInfo.w}) · 읽기일 ${baseReadDays}일 중 완료율 ${basePct}`;
     document.getElementById('dsRate').textContent = dashPct(ratePct);
     document.getElementById('dsRateSub').textContent = `${totalChecks.toLocaleString()} / ${maxChecks.toLocaleString()}건`;
     document.getElementById('dsLate').innerHTML = `${lateCount}<span>명</span>`;
-    document.getElementById('dsLateSub').textContent = `기준 ${baseEp}회차 미인증 ${DASH_TOTAL_MEMBERS - baseDone}명`;
+    document.getElementById('dsLateSub').textContent = `읽기일 ${baseReadDays}일 기준 · 기준일(${baseReadEp}일차) 미인증 ${DASH_TOTAL_MEMBERS - baseDone}명`;
+    document.getElementById('dashListNote').textContent = `밀린 일수 = 기준일차까지의 읽기일 수(주일 제외, ${baseReadDays}일) − 완료한 읽기일 수 · 1~2일은 주황, 3일 이상은 빨강`;
 
     // 조별 체크 집계
     let gh = '';
@@ -853,7 +1135,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
           <span class="dg-nums">완료 <b>${done}</b> · 미완료 <b>${todo}</b> · ${pct}%</span>
         </div>
         <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-        <div class="dg-meta"><span>기준 ${baseEp}회차 완료율</span><span class="late-badge ${late >= 1 ? 'warn' : 'ok'}">밀린 인원 ${late}명</span></div>
+        <div class="dg-meta"><span>기준 ${baseEp}일차 완료율</span><span class="late-badge ${late >= 1 ? 'warn' : 'ok'}">밀린 인원 ${late}명</span></div>
       </button>`;
     }
     document.getElementById('dashGroupList').innerHTML = gh;
@@ -878,17 +1160,17 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     document.getElementById('dashListCount').textContent = `${list.length.toLocaleString()}명`;
     const listEl = document.getElementById('dashMemberList');
     if (!list.length) {
-      listEl.innerHTML = `<div class="empty-msg">${dashStatusFilter === 'late' ? '밀린 조원이 없어요. 모두 기준 회차를 따라오고 있어요!' : '해당하는 조원이 없어요.'}</div>`;
+      listEl.innerHTML = `<div class="empty-msg">${dashStatusFilter === 'late' ? '밀린 조원이 없어요. 모두 기준 일차를 따라오고 있어요!' : '해당하는 조원이 없어요.'}</div>`;
     } else {
       listEl.innerHTML = list.map(r => {
         const nm = r.name || `조원 ${r.shortNo}`;
         const cls = r.daysLate >= 3 ? 'danger' : (r.daysLate >= 1 ? 'warn' : 'ok');
-        const badge = r.daysLate >= 1 ? `${r.daysLate}일(회차) 밀림` : '완료!';
-        const baseTag = r.baseChecked ? `<span class="dm-tag ok">기준 ${baseEp}회차 인증</span>` : `<span class="dm-tag miss">기준 ${baseEp}회차 미인증</span>`;
+        const badge = r.daysLate >= 1 ? `${r.daysLate}일 밀림` : '완료!';
+        const baseTag = r.baseChecked ? `<span class="dm-tag ok">기준 ${baseReadEp}일차 인증</span>` : `<span class="dm-tag miss">기준 ${baseReadEp}일차 미인증</span>`;
         return `<div class="dm-row">
           <div class="dm-main">
             <div class="dm-line1"><span class="dm-code">${r.code}</span><span class="dm-name ${r.name ? '' : 'empty'}">${esc(nm)}</span><span class="dm-group">${r.g}조</span></div>
-            <div class="dm-line2">완료 ${r.done}회차 · ${baseTag}</div>
+            <div class="dm-line2">완료 ${r.done}회차 · 읽기일 ${r.readDone}/${baseReadDays} · ${baseTag}</div>
           </div>
           <span class="late-badge ${cls}">${badge}</span>
         </div>`;
@@ -910,7 +1192,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     localStorage.setItem('last_group', String(g));
     MEMBERS = buildMembers(g);
     smCode = null;
-    activeEp = dashBaseEp;
+    activeEp = readingEpAtOrBefore(dashBaseEp);
     activeTab = 'round';
     document.getElementById('confirmAllBox').classList.add('hidden');
     renderAll();
@@ -991,21 +1273,18 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   document.getElementById('dashBaseEp').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   document.getElementById('dashStartDate').addEventListener('change', e => {
     const v = (e.target.value || '').trim();
-    if (v && !parseIsoDate(v)) {
+    const next = v || DEFAULT_START;
+    if (!parseIsoDate(next)) {
       e.target.value = dashStartDate || '';
       showToast('날짜를 다시 선택해 주세요');
       return;
     }
-    dashStartDate = v;
-    if (dashStartDate) {
-      localStorage.setItem('dash_start_date', dashStartDate);
-      const info = calcBaseFromStart(dashStartDate);
-      if (info) { dashBaseEp = info.ep; localStorage.setItem('dash_base_ep', String(dashBaseEp)); }
-    } else {
-      localStorage.removeItem('dash_start_date');
-    }
+    dashStartDate = next;
+    localStorage.setItem('dash_start_date', dashStartDate);
+    const info = calcBaseFromStart(dashStartDate);
+    if (info) { dashBaseEp = info.ep; localStorage.setItem('dash_base_ep', String(dashBaseEp)); }
     if (activeTab === 'dashboard') renderDashboard();
-    if (dashStartDate) showToast(`시작일 기준 ${dashBaseEp}회차로 계산했어요`);
+    showToast(`시작일 기준 ${dashBaseEp}일차로 계산했어요`);
   });
   document.getElementById('dashGroupFilter').addEventListener('click', e => {
     const b = e.target.closest('[data-dgroup]'); if (!b) return;
