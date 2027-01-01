@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BBF 4기 성경통독 인증</title>
+<title>BBF(블레싱바이블프렌즈) 4기 성경통독 체크표</title>
 <style>
 :root {
   --ground: #F5F6F8;
@@ -62,7 +62,8 @@ input:focus { outline: 2px solid var(--key); outline-offset: -2px; }
 svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 0; }
-.title-text h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.title-text { min-width: 0; }
+.title-text h1 { margin: 0; font-size: clamp(15.5px, 4.2vw, 20px); line-height: 1.3; font-weight: 700; letter-spacing: -0.02em; }
 .title-text p { margin: 2px 0 0; font-size: 12.5px; color: var(--quiet); }
 .icon-btn { min-width: 44px; min-height: 44px; border-radius: 999px; background: var(--card); display: inline-flex; align-items: center; justify-content: center; }
 
@@ -343,8 +344,8 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 <div class="app">
   <header class="topbar">
     <div class="title-text">
-      <h1 id="appTitle">1조 성경통독 인증</h1>
-      <p id="appSub">BBF 4기 · 40401 (21명 · 1~151회차)</p>
+      <h1 id="appTitle">BBF(블레싱바이블프렌즈) 4기 성경통독 체크표</h1>
+      <p id="appSub">1조 · 40401 (21명 · 1~151일차)</p>
     </div>
     <div class="topbar-right">
       <span class="admin-pill hidden" id="adminTopBadge">관리자</span>
@@ -381,7 +382,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     <div class="hero-top">
       <div>
         <div class="hero-figure" id="heroCount">0<span class="unit">/ 21명</span></div>
-        <div class="hero-sub" id="heroSub">1회차 인증 완료</div>
+        <div class="hero-sub" id="heroSub">1일차 인증 완료</div>
       </div>
       <div class="hero-badge" id="heroPct">0%</div>
     </div>
@@ -395,7 +396,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   </section>
 
   <nav class="tabs" role="tablist">
-    <button class="tab-btn active" type="button" data-tab="round">회차별</button>
+    <button class="tab-btn active" type="button" data-tab="round">일차별</button>
     <button class="tab-btn" type="button" data-tab="member">조원별</button>
     <button class="tab-btn" type="button" data-tab="matrix">전체표</button>
     <button class="tab-btn" type="button" data-tab="schedule">진도표</button>
@@ -404,14 +405,14 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
   <main id="panelRound" class="card">
     <div class="ep-bar">
-      <button class="ep-nav-btn" type="button" id="epPrev" aria-label="이전 회차">
+      <button class="ep-nav-btn" type="button" id="epPrev" aria-label="이전 일차">
         <svg class="ico" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
       <button class="ep-select-btn" type="button" id="epPickerBtn">
-        <span id="epLabel">1회차</span>
+        <span id="epLabel">1일차</span>
         <svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
-      <button class="ep-nav-btn" type="button" id="epNext" aria-label="다음 회차">
+      <button class="ep-nav-btn" type="button" id="epNext" aria-label="다음 일차">
         <svg class="ico" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
       </button>
     </div>
@@ -443,7 +444,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     </div>
 
     <div id="confirmAllBox" class="inline-confirm hidden">
-      <span id="confirmAllText">이 회차를 모두 체크할까요?</span>
+      <span id="confirmAllText">이 일차를 모두 체크할까요?</span>
       <div class="inline-confirm-btns">
         <button class="mini-btn" type="button" id="confirmAllNo">취소</button>
         <button class="mini-btn primary" type="button" id="confirmAllYes">확인</button>
@@ -459,7 +460,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
   <section id="panelMember" class="card hidden">
     <div class="toolbar">
-      <span style="font-size:14px;font-weight:600;">조원을 누르면 1~151회차를 한 번에 체크해요</span>
+      <span style="font-size:14px;font-weight:600;">조원을 누르면 1~151일차를 한 번에 체크해요</span>
       <button class="text-btn" type="button" id="btnSortMember">번호순</button>
     </div>
     <div class="member-list" id="memberStatList"></div>
@@ -541,7 +542,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 
     <div class="card">
       <div class="card-title">조별 체크 집계 <span class="dash-count">1~11조 · 210명</span></div>
-      <p class="hint-note">조를 누르면 그 조의 회차별 화면(기준 일차)으로 바로 이동하고, 오른쪽 <b>카톡 복사</b>를 누르면 조장님 양식 그대로(누적 미완료 포함) 그 조 현황을 복사할 수 있어요.</p>
+      <p class="hint-note">조를 누르면 그 조의 일차별 화면(기준 일차)으로 바로 이동하고, 오른쪽 <b>카톡 복사</b>를 누르면 조장님 양식 그대로(누적 미완료 포함) 그 조 현황을 복사할 수 있어요.</p>
       <div class="dash-groups" id="dashGroupList"></div>
     </div>
 
@@ -585,15 +586,15 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   </section>
 
   <section class="action-row" id="actionRow">
-    <button class="btn btn-key" type="button" id="btnCopyStatus">현재 회차 카톡 복사</button>
-    <a class="btn btn-fill" id="btnExportCsv" href="#" download="bbf4-40401-성경통독-인증현황.csv">엑셀(CSV) 저장</a>
+    <button class="btn btn-key" type="button" id="btnCopyStatus">현재 일차 카톡 복사</button>
+    <a class="btn btn-fill" id="btnExportCsv" href="#" download="bbf4-40401-성경통독-체크표.csv">엑셀(CSV) 저장</a>
   </section>
   <p class="hint-note" id="bottomHint" style="text-align:center;">입력한 이름과 체크 내역은 이 기기 브라우저에 자동 저장됩니다. (백업은 CSV 저장)</p>
 </div>
 
 <div class="overlay" id="sheetEp">
   <div class="sheet">
-    <div class="sheet-head"><h2>회차 이동 (1~151)</h2><button class="icon-btn" type="button" data-close="sheetEp"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+    <div class="sheet-head"><h2>일차 이동 (1~151)</h2><button class="icon-btn" type="button" data-close="sheetEp"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
     <div class="chips" id="epRangeChips"></div>
     <div class="sheet-body"><div class="ep-grid" id="epGrid"></div></div>
   </div>
@@ -603,7 +604,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   <div class="sheet">
     <div class="sheet-head"><h2 id="smTitle">조원</h2><button class="icon-btn" type="button" data-close="sheetMember"><svg class="ico" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-      <span id="smStat" style="font-size:13.5px;color:var(--quiet);">0 / 151회차 완료</span>
+      <span id="smStat" style="font-size:13.5px;color:var(--quiet);">0 / 151일차 완료</span>
       <button class="text-btn" type="button" id="smEditName">이름 수정</button>
     </div>
     <div class="chips" id="smRangeChips"></div>
@@ -642,6 +643,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
 <script>
 (() => {
   const TOTAL_EP = 151, TOTAL_GROUPS = 11;
+  const APP_TITLE = 'BBF(블레싱바이블프렌즈) 4기 성경통독 체크표';
   const RANGES = [[1,38],[39,76],[77,114],[115,151]];
   const DEFAULT_START = '2027-01-01';
   // 실시간 구글 시트 동기화(Apps Script 웹 앱) — 배포 후 웹 앱 URL(.../exec)을 이 한 줄에 넣고 푸시하면
@@ -934,15 +936,13 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
         return `<button class="group-chip ${g===activeGroup?'active':''}" type="button" data-group="${g}">${g}조</button>`;
       }).join('');
     }
+    document.getElementById('appTitle').textContent = APP_TITLE;
     if (activeTab === 'dashboard') {
-      document.getElementById('appTitle').textContent = '파트장 대시보드';
-      document.getElementById('appSub').textContent = `BBF 4기 · 1~${TOTAL_GROUPS}조 전체 (${DASH_TOTAL_MEMBERS}명 · 1~${TOTAL_EP}일차)`;
+      document.getElementById('appSub').textContent = `파트장 대시보드 · 1~${TOTAL_GROUPS}조 전체 (${DASH_TOTAL_MEMBERS}명 · 1~${TOTAL_EP}일차)`;
     } else if (activeTab === 'schedule') {
-      document.getElementById('appTitle').textContent = 'BBF 4기 진도표';
-      document.getElementById('appSub').textContent = `블레싱바이블프렌즈 4기 · 2027-01-01 ~ 2027-05-31 · ${TOTAL_EP}일차`;
+      document.getElementById('appSub').textContent = `진도표 · 2027-01-01 ~ 2027-05-31 · ${TOTAL_EP}일차`;
     } else {
-      document.getElementById('appTitle').textContent = `${activeGroup}조 성경통독 인증`;
-      document.getElementById('appSub').textContent = `BBF 4기 · ${groupPrefix(activeGroup)} (${MEMBERS.length}명 · 1~${TOTAL_EP}회차)`;
+      document.getElementById('appSub').textContent = `${activeGroup}조 · ${groupPrefix(activeGroup)} (${MEMBERS.length}명 · 1~${TOTAL_EP}일차)`;
     }
   }
 
@@ -963,7 +963,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     heroBox.classList.remove('holy');
     const done = epDone(activeEp), pct = Math.round(done / MEMBERS.length * 100);
     document.getElementById('heroCount').innerHTML = `${done}<span class="unit">/ ${MEMBERS.length}명</span>`;
-    document.getElementById('heroSub').textContent = `${activeEp}회차 인증 완료`;
+    document.getElementById('heroSub').textContent = `${activeEp}일차 인증 완료`;
     document.getElementById('heroPct').textContent = `${pct}%`;
     document.getElementById('heroBar').style.width = `${pct}%`;
     document.getElementById('heroTotal').textContent = `전체 누적 ${total.toLocaleString()} / ${max.toLocaleString()}건 (${tpct}%)`;
@@ -1017,7 +1017,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     : '';
 
   function renderRound() {
-    document.getElementById('epLabel').textContent = `${activeEp}회차`;
+    document.getElementById('epLabel').textContent = `${activeEp}일차`;
     const holy = isHoly(activeEp);
     const chipAllEl = document.getElementById('chipAll');
     if (chipAllEl) chipAllEl.textContent = `전체 ${MEMBERS.length}`;
@@ -1114,7 +1114,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     for (const m of MEMBERS) {
       h += `<tr><td class="sticky-col"><span class="st-name">${esc(getName(m)||`조원 ${m.shortNo}`)}</span><span class="st-code">${m.code}</span></td>`;
       h += eps.map(ep => {
-        if (isHoly(ep)) return `<td><span class="mx-cell rest" aria-label="${ep}회차 주일">주일</span></td>`;
+        if (isHoly(ep)) return `<td><span class="mx-cell rest" aria-label="${ep}일차 주일">주일</span></td>`;
         const on = isChecked(m.code, ep);
         return `<td><button class="mx-cell ${on?'on':''}" type="button" data-mx="${m.code}:${ep}">${CHECK_SVG}</button></td>`;
       }).join('');
@@ -1124,7 +1124,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   }
 
   function updateCsvLink() {
-    const rows = [['고유번호','이름',...Array.from({length:TOTAL_EP},(_,i)=>`${i+1}회차`),'총계']];
+    const rows = [['고유번호','이름',...Array.from({length:TOTAL_EP},(_,i)=>`${i+1}일차`),'총계']];
     for (const m of MEMBERS) {
       let sum = 0; const r = [m.code, getName(m)];
       for (let ep=1; ep<=TOTAL_EP; ep++) { const on = isChecked(m.code,ep); if (on) sum++; r.push(on?'O':''); }
@@ -1132,7 +1132,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     }
     const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
     const a = document.getElementById('btnExportCsv');
-    a.setAttribute('download', `bbf4-${groupPrefix(activeGroup)}-성경통독-인증현황.csv`);
+    a.setAttribute('download', `bbf4-${groupPrefix(activeGroup)}-성경통독-체크표.csv`);
     a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
   }
 
@@ -1145,7 +1145,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     const dash = activeTab === 'dashboard';
     document.getElementById('btnAdminOwn').classList.toggle('active', !dash && activeGroup === ADMIN_GROUP);
     document.getElementById('btnAdminDash').classList.toggle('active', dash);
-    const tabName = { round: '회차별', member: '조원별', matrix: '전체표', schedule: '진도표' }[activeTab] || '';
+    const tabName = { round: '일차별', member: '조원별', matrix: '전체표', schedule: '진도표' }[activeTab] || '';
     document.getElementById('adminNow').textContent = dash
       ? '6조 조장 4040600 · 지금 보기: 파트장 대시보드 (1~11조 전체)'
       : `6조 조장 4040600 · 지금 보기: ${activeGroup}조 ${tabName}`;
@@ -1192,7 +1192,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     document.getElementById('schedList').innerHTML = h || '<div class="empty-msg">해당하는 일차가 없어요.</div>';
   }
 
-  // 조별 카톡 복사 양식 — 회차별 화면의 조장 양식과 대시보드의 조별 카톡 복사가 같은 함수를 쓴다.
+  // 조별 카톡 복사 양식 — 일차별 화면의 조장 양식과 대시보드의 조별 카톡 복사가 같은 함수를 쓴다.
   function buildCopyText(g, ep) {
     const members = buildMembers(g);
     const done = [], todo = [];
@@ -1223,7 +1223,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   function openCopySheet() {
     const ta = document.getElementById('scText');
     if (isHoly(activeEp)) {
-      document.getElementById('scTitle').textContent = `${activeGroup}조 · ${activeEp}회차 주일`;
+      document.getElementById('scTitle').textContent = `${activeGroup}조 · ${activeEp}일차 주일`;
       ta.value = [
         `[BBF 4기 ${activeGroup}조(${groupPrefix(activeGroup)}) ${activeEp}일차 · 주일]`,
         `${dateLong(activeEp)} 주일은 쉬는 날입니다. 인원수 없음.`
@@ -1232,7 +1232,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
       openSheet('sheetCopy'); return;
     }
     const lines = buildCopyText(activeGroup, activeEp);
-    document.getElementById('scTitle').textContent = `${activeGroup}조 · ${activeEp}회차 현황`;
+    document.getElementById('scTitle').textContent = `${activeGroup}조 · ${activeEp}일차 현황`;
     ta.value = lines.join('\n');
     ta.rows = Math.min(Math.max(lines.length, 3), 26);
     openSheet('sheetCopy');
@@ -1265,12 +1265,12 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     const m = MEMBERS.find(x => x.code===smCode); if (!m) return;
     document.getElementById('smTitle').textContent = `${m.code} ${displayName(m)}`;
     const c = memberDone(m.code);
-    document.getElementById('smStat').textContent = `${c} / ${TOTAL_EP}회차 완료 (${Math.round(c/TOTAL_EP*100)}%)`;
+    document.getElementById('smStat').textContent = `${c} / ${TOTAL_EP}일차 완료 (${Math.round(c/TOTAL_EP*100)}%)`;
     document.querySelectorAll('#smRangeChips .chip').forEach(b => b.classList.toggle('active', b.dataset.sr===smRange));
     const [s, e] = smRange==='all' ? [1, TOTAL_EP] : RANGES[Number(smRange)];
     let h = '';
     for (let ep=s; ep<=e; ep++) {
-      if (isHoly(ep)) h += `<button class="ep-tile with-date sun rest" type="button" data-rest-ep="${ep}" aria-label="${ep}회차 주일"><span>${ep}</span><span class="ep-sub">주일</span></button>`;
+      if (isHoly(ep)) h += `<button class="ep-tile with-date sun rest" type="button" data-rest-ep="${ep}" aria-label="${ep}일차 주일"><span>${ep}</span><span class="ep-sub">주일</span></button>`;
       else h += `<button class="ep-tile ${isChecked(m.code,ep)?'checked':''}" type="button" data-sm-ep="${ep}"><span>${ep}</span></button>`;
     }
     document.getElementById('smGrid').innerHTML = h;
@@ -1329,7 +1329,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   document.getElementById('btnToggleAll').addEventListener('click', () => {
     const allDone = epDone(activeEp) === MEMBERS.length;
     pendingAllAction = !allDone;
-    document.getElementById('confirmAllText').textContent = allDone ? `${activeEp}회차 전체 체크를 해제할까요?` : `${activeEp}회차 ${MEMBERS.length}명을 모두 인증 체크할까요?`;
+    document.getElementById('confirmAllText').textContent = allDone ? `${activeEp}일차 전체 체크를 해제할까요?` : `${activeEp}일차 ${MEMBERS.length}명을 모두 인증 체크할까요?`;
     document.getElementById('confirmAllYes').className = allDone ? 'mini-btn danger' : 'mini-btn primary';
     document.getElementById('confirmAllBox').classList.remove('hidden');
   });
@@ -1362,7 +1362,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
     const ep = Number(t.dataset.smEp), next = !isChecked(smCode, ep);
     recordToggle(smCode, ep, next); t.classList.toggle('checked', next);
     const c = memberDone(smCode);
-    document.getElementById('smStat').textContent = `${c} / ${TOTAL_EP}회차 완료 (${Math.round(c/TOTAL_EP*100)}%)`;
+    document.getElementById('smStat').textContent = `${c} / ${TOTAL_EP}일차 완료 (${Math.round(c/TOTAL_EP*100)}%)`;
     renderHero(); if (activeTab==='member') renderMembers(); updateCsvLink();
   });
   document.getElementById('smEditName').addEventListener('click', () => { if (smCode) openNameEditor(smCode); });
@@ -1496,7 +1496,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
   function openDashGroupCopy(g) {
     const ep = readingEpAtOrBefore(dashBaseEp);
     const lines = buildCopyText(g, ep);
-    document.getElementById('scTitle').textContent = `${g}조 · ${ep}회차 현황`;
+    document.getElementById('scTitle').textContent = `${g}조 · ${ep}일차 현황`;
     const ta = document.getElementById('scText');
     ta.value = lines.join('\n');
     ta.rows = Math.min(Math.max(lines.length, 3), 26);
@@ -1604,7 +1604,7 @@ svg.ico { width: 18px; height: 18px; display: block; flex-shrink: 0; stroke: cur
         return `<div class="dm-row">
           <div class="dm-main">
             <div class="dm-line1"><span class="dm-code">${r.code}</span><span class="dm-name ${r.name ? '' : 'empty'}">${esc(nm)}</span><span class="dm-group">${r.g}조</span></div>
-            <div class="dm-line2">완료 ${r.done}회차 · 읽기일 ${r.readDone}/${baseReadDays} · ${baseTag}</div>
+            <div class="dm-line2">완료 ${r.done}일 · 읽기일 ${r.readDone}/${baseReadDays} · ${baseTag}</div>
             ${r.missed.length ? `<div class="dm-line3">빠진 일차: ${formatMissedDays(r.missed)}</div>` : ''}
           </div>
           <span class="late-badge ${cls}">${badge}</span>
